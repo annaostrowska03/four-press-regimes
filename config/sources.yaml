@@ -1,0 +1,26 @@
+# Filled from the probe (src/harvest/probe.py). Post-1939: text only, never scans.
+titles:
+  interwar:   ["Kurjer Warszawski", "Ilustrowany Kuryer Codzienny", "Gazeta Polska"]
+  occupation: ["Nowy Kurier Warszawski", "Goniec Krakowski"]
+  prl:        ["Trybuna Ludu", "Życie Warszawy", "Express Wieczorny"]
+  post1989:   ["Gazeta Wyborcza", "Rzeczpospolita"]
+# Probe 12.11.2026, 5 random dates per period (data/raw/probe.csv; interwar and
+# occupation rows from the console log of an interrupted run).
+findings:
+  interwar:
+    "Kurjer Warszawski": "5/5 dates, public domain - main source"
+    "Ilustrowany Kuryer Codzienny": "1/5 in Polona, marked protected; use Malopolska Digital Library"
+    "Gazeta Polska": "2/5, marked protected despite pre-1939 date - check licence"
+  occupation:
+    "Nowy Kurier Warszawski": "4/5 (none on 1939-09-27, before the title started), public domain"
+    "Goniec Krakowski": "0/5 - not in Polona under this title"
+  prl:
+    "Trybuna Ludu": "4/5, protected (text only)"
+    "Życie Warszawy": "4/5, protected (text only)"
+    "Express Wieczorny": "3/5, protected (text only)"
+  post1989:
+    "Gazeta Wyborcza": "3/5 (1990, 1990, 1996); none for 2007 and 2022"
+    "Rzeczpospolita": "0/5"
+gaps:
+  - "post1989 after ~2000: no issues in Polona; need another source (publisher archives, e-press)"
+  - "ALTO download endpoint for an issue: not verified yet"
