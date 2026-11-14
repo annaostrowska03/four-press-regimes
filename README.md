@@ -1,7 +1,7 @@
 # four-press-regimes
 
 Nagłówki z pierwszych stron polskiej prasy 1918–dziś. Projekt NLP, PW 2026/27, temat 1.
-Majstrak, Opała, Ostrowska, Sasimowska.
+Majstrak, Opała, Ostrowska.
 
 Okresy: 1918–39, 1939–45, 1945–89, 1989–dziś (`config/periods.yaml`).
 
@@ -21,7 +21,22 @@ python scripts/harvest_wbc.py --per-period 95       # PRL: Głos Wielkopolski (W
 python scripts/harvest_rzeczpospolita.py            # 1993–2002: Korpus Rzeczpospolitej
 python scripts/harvest_web.py                       # ~1998–2017: strony główne (Wayback)
 python scripts/harvest_gdelt.py --hours 12          # 2018–dziś: strony główne (GDELT)
-python scripts/select_headlines.py --per-period 500 # -> data/processed/headlines.csv
+python scripts/select_headlines.py --per-period 500 # -> data/processed/headlines.csv (+ reserve)
+```
+
+Ręczny przegląd wybranych nagłówków (`keep`):
+
+```
+python scripts/make_review_sheet.py                 # -> data/interim/przeglad.xlsx, kolumna zostaw TAK/NIE
+python scripts/apply_review.py --sheet przeglad_*.xlsx
+python scripts/select_headlines.py                  # odrzucone zastępuje zapas
+```
+
+Wykresy i notatnik PoC:
+
+```
+python scripts/make_figures.py                      # -> reports/figures/
+python scripts/make_poc_notebook.py                 # -> notebooks/poc_demo.ipynb (uruchomiony)
 ```
 
 Detekcja nagłówków, OCR i normalizacja (1918–45, skany w domenie publicznej):

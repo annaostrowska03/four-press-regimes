@@ -34,6 +34,6 @@ This file records why the scheme looks like this and what is still open. Owner: 
 4. Section labels and slogans („Z OSTATNIEJ CHWILI”) should be removed in review.
 
 ## Pilot
-The 4 team members label the same 30 headlines
+The 3 team members label the same 30 headlines
 (`python scripts/make_batches.py --config annotation_pilot.yaml --out data/batches_pilot`),
 then `python scripts/agreement.py <folder>`; clarify the guide where we disagree.
