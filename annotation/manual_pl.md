@@ -3,15 +3,21 @@
 *Wersja 1.0 (14.11.2026). Projekt NLP, temat 1: nagłówki prasy polskiej 1918–dziś.*
 
 ## Zadanie w skrócie
-Dostajesz arkusz (`paczka_XXX.xlsx`) ze **100 nagłówkami** polskich gazet i portali informacyjnych z lat 1918–2025. Przy **każdym** nagłówku wybierz w kolumnie `clickbait` **TAK** albo **NIE**. **Uzasadnienie nie jest potrzebne.** Nie zostawiaj pustych komórek. Praca zajmuje ok. 1–1,5 godziny (mniej niż minuta na nagłówek).
+Dostajesz paczkę ze **100 nagłówkami** polskich gazet i portali informacyjnych z lat 1918–2025. Przy **każdym** nagłówku wybierz w kolumnie `clickbait` **TAK** albo **NIE**. **Uzasadnienie nie jest potrzebne.** Nie zostawiaj pustych pól. Praca zajmuje ok. 1–1,5 godziny (mniej niż minuta na nagłówek).
 
-Kolumny arkusza:
+Paczka jest w trzech formatach o tej samej treści; wybierz jeden i oddaj tylko ten plik:
+
+- `paczka_XXX.xlsx` (Excel): listy rozwijane TAK/NIE, najmniej pomyłek,
+- `paczka_XXX.docx` (Word): tabela, wpisz TAK/NIE w kolumnie clickbait,
+- `paczka_XXX.txt` (Notatnik): po każdym nagłówku wpisz odpowiedź po dwukropku, np. `clickbait: TAK`.
+
+Pola do wypełnienia:
 
 | kolumna | co wpisać |
 |---|---|
 | `id` | nic (numer nagłówka) |
 | `naglowek` | nic (tekst nagłówka) |
-| `clickbait` | **TAK** albo **NIE** (lista rozwijana) |
+| `clickbait` | **TAK** albo **NIE** (w Excelu z listy rozwijanej) |
 | `nieczytelne` | **1**, jeśli tekst jest tak zniekształcony, że nie da się go ocenić; inaczej puste |
 
 Nie podajemy gazety ani roku, żeby nie sugerować odpowiedzi. Część nagłówków pochodzi z OCR starych skanów i może zawierać literówki.
@@ -72,12 +78,12 @@ Słowa silnie wartościujące lub budzące emocje ponad potrzebę informacji: �
 2. **Jeden chwyt wystarczy na TAK.** Większość nagłówków to NIE i to jest w porządku.
 3. **Wątpliwość:** zdecyduj TAK albo NIE według najlepszej oceny. Nie pomijaj nagłówka.
 4. **Nieczytelny tekst:** część nagłówków pochodzi z automatycznego odczytu starych skanów (OCR). Jeśli błędy uniemożliwiają ocenę, wpisz `1` w kolumnie `nieczytelne` i wybierz NIE. Drobne literówki („Enropa”) i dawna pisownia („Kurjer”) nie są powodem do zaznaczenia.
-5. **Nie poprawiaj tekstu** w arkuszu.
+5. **Nie poprawiaj tekstu** nagłówków ani numerów `id`.
 6. Ten sam nagłówek oceniają trzy osoby, niezależnie. Nie konsultuj ocen z innymi.
 
 ## Kolejność pracy
 1. Przeczytaj tę instrukcję (5 min).
-2. Wpisz się na listę przy pierwszym wolnym numerze paczki, otwórz swój arkusz (`paczka_XXX.xlsx`), w zakładce „Instrukcja” wybierz TAK/NIE w żółtej komórce zgody i idź po kolei od góry w zakładce „Nagłówki”.
+2. Wpisz się na listę przy pierwszym wolnym numerze paczki, otwórz swoją paczkę w wybranym formacie, wpisz TAK/NIE w polu zgody (Excel: żółta komórka w zakładce „Instrukcja”; Word: pierwsza tabela; txt: linia „ZGODA”) i idź po kolei od góry.
 3. Pod koniec sprawdź, czy przy każdym wierszu jest TAK albo NIE (pusta komórka = brak oceny).
 4. Zapisz plik bez zmiany nazwy i oddaj go wskazanym kanałem.
 

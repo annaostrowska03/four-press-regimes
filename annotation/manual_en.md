@@ -3,7 +3,7 @@
 *Version 1.0 (14.11.2026). NLP project, topic 1: Polish front-page headlines 1918–today.*
 
 ## The task
-You get a sheet (`paczka_XXX.xlsx`) with **100 headlines** of Polish newspapers and news websites from 1918-2025. For **every** headline choose **TAK** (yes) or **NIE** (no) in the `clickbait` column; **no justification is needed**; do not leave empty cells. Columns: `id`, `naglowek` (do not edit), `clickbait` (TAK/NIE), `nieczytelne` (1 if the text cannot be judged). It takes about 1-1.5 hours. Newspaper and year are hidden on purpose. Some headlines come from OCR of old scans and may contain typos.
+You get a batch of **100 headlines**, in three formats with the same content (`paczka_XXX.xlsx`, `.docx` or `.txt`; return one of them), of Polish newspapers and news websites from 1918-2025. For **every** headline choose **TAK** (yes) or **NIE** (no) in the `clickbait` column; **no justification is needed**; do not leave empty fields. Columns: `id`, `naglowek` (do not edit), `clickbait` (TAK/NIE), `nieczytelne` (1 if the text cannot be judged). It takes about 1-1.5 hours. Newspaper and year are hidden on purpose. Some headlines come from OCR of old scans and may contain typos.
 
 ## What counts as clickbait here
 **A lure headline raises curiosity or emotion at the expense of information:** instead of saying what happened, it pushes you to read on. We do **not** judge whether the headline is true, whether the topic is serious or sensational (a crime reported plainly is not a device), period spelling (e.g. "Kurjer"), or political content and propaganda as such.
