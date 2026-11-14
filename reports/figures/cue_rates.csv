@@ -1,0 +1,17 @@
+cue,period,rate,lo,hi
+question mark,interwar,0.028,0.014,0.042
+question mark,occupation,0.018,0.008,0.03
+question mark,prl,0.03,0.016,0.044
+question mark,post1989,0.076,0.05595000000000001,0.1
+exclamation mark,interwar,0.072,0.05,0.094
+exclamation mark,occupation,0.024,0.012,0.038
+exclamation mark,prl,0.008,0.002,0.016
+exclamation mark,post1989,0.078,0.056,0.1
+"forward-reference start (To, Tak, Oto, Dlaczego, Jak…)",interwar,0.01,0.002,0.02
+"forward-reference start (To, Tak, Oto, Dlaczego, Jak…)",occupation,0.02,0.008,0.032
+"forward-reference start (To, Tak, Oto, Dlaczego, Jak…)",prl,0.01,0.002,0.02
+"forward-reference start (To, Tak, Oto, Dlaczego, Jak…)",post1989,0.042,0.026,0.06
+"reader address (sprawdź, zobacz, ty, wy…)",interwar,0.016,0.006,0.028
+"reader address (sprawdź, zobacz, ty, wy…)",occupation,0.004,0.0,0.01
+"reader address (sprawdź, zobacz, ty, wy…)",prl,0.0,0.0,0.0
+"reader address (sprawdź, zobacz, ty, wy…)",post1989,0.012,0.004,0.022
