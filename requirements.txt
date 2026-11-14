@@ -2,4 +2,11 @@ requests>=2.31
 pandas>=2.0
 PyYAML>=6.0
 openpyxl>=3.1
+opencv-python>=4.8
+Pillow>=10.0
+numpy>=1.26
+wordfreq>=3.0
 pytest>=7.0
+# optional: second OCR engine and layout model
+easyocr>=1.7
+ultralytics>=8.3
