@@ -96,3 +96,36 @@ def missing_labels(long: pd.DataFrame, labels: list[str]) -> pd.Series:
     """Number of empty label cells per annotator (items they did not decide)."""
     empty = long[labels].map(to_label).isna().any(axis=1)
     return empty.groupby(long["annotator"]).sum()
+
+
+def fleiss_kappa(units: dict) -> float:
+    """Fleiss' kappa for items rated by the same number of raters.
+
+    `units` maps item -> list of labels; only items with the most common number of
+    ratings (e.g. 3 when some sheets have empty cells) are used.
+    """
+    sizes = Counter(len(v) for v in units.values() if len(v) >= 2)
+    if not sizes:
+        return float("nan")
+    n = sizes.most_common(1)[0][0]
+    items = [v for v in units.values() if len(v) == n]
+    cats = sorted({x for v in items for x in v})
+    counts = [[v.count(c) for c in cats] for v in items]
+    N = len(counts)
+    p_j = [sum(row[j] for row in counts) / (N * n) for j in range(len(cats))]
+    P_i = [(sum(c * c for c in row) - n) / (n * (n - 1)) for row in counts]
+    P_bar, P_e = sum(P_i) / N, sum(p * p for p in p_j)
+    return 1.0 if P_e == 1 else (P_bar - P_e) / (1 - P_e)
+
+
+def kappa_per_label(long: pd.DataFrame, labels: list[str], skip_flag: str = "nieczytelne") -> dict:
+    """Fleiss' kappa for each label, on the same rows as alpha_per_label."""
+    df = long.copy()
+    if skip_flag in df:
+        df = df[df[skip_flag].map(to_binary) == 0]
+    out = {}
+    for col in labels:
+        vals = df[col].map(to_label)
+        known = df[vals.notna()].assign(_v=vals[vals.notna()])
+        out[col] = fleiss_kappa(known.groupby("item_id")["_v"].apply(list).to_dict())
+    return out

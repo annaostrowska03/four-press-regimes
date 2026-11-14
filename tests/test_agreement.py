@@ -44,3 +44,14 @@ def test_binary_clickbait_empty_is_missing_not_no():
     assert list(res) == ["clickbait"]               # no "any" for a single label
     assert res["clickbait"] == pytest.approx(1.0)   # the empty cell is not a "NIE"
     assert missing_labels(long, ["clickbait"]).to_dict() == {"1": 0, "2": 0, "3": 1}
+
+
+def test_fleiss_kappa_known_values():
+    from src.annotation.agreement import fleiss_kappa
+    assert fleiss_kappa({i: [i % 2] * 3 for i in range(10)}) == pytest.approx(1.0)
+    # Fleiss (1971)-style toy: 4 items, 3 raters, mixed agreement
+    units = {1: [1, 1, 1], 2: [0, 0, 0], 3: [1, 1, 0], 4: [0, 0, 1]}
+    # P_i = 1, 1, 1/3, 1/3 -> P_bar = 2/3; p = 0.5/0.5 -> P_e = 0.5; kappa = 1/3
+    assert fleiss_kappa(units) == pytest.approx(1 / 3)
+    assert fleiss_kappa({1: [1, 1, 1], 2: [0, 0], 3: [1, 0, 1], 4: [0, 0, 0]}) == pytest.approx(
+        fleiss_kappa({1: [1, 1, 1], 3: [1, 0, 1], 4: [0, 0, 0]}))

@@ -1,19 +1,23 @@
-"""Krippendorff's alpha per device for filled batches (pilot or class session).
+"""Agreement (Krippendorff's alpha, Fleiss' kappa) for filled batches, overall and per period.
 
-Usage:  python scripts/agreement.py data/batches_filled/
+Usage:  python scripts/agreement.py data/batches_filled/ [--key data/batches/klucz.csv]
 """
 import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.annotation.agreement import alpha_per_label, missing_labels, read_sheets  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from src.annotation.agreement import (alpha_per_label, kappa_per_label,  # noqa: E402
+                                      missing_labels, read_sheets)
 from src.periods import load_config  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("folder", help="folder with filled batch_XX.csv/xlsx files")
+    ap.add_argument("folder", help="folder with filled paczka_XXX.xlsx files")
+    ap.add_argument("--key", help="klucz.csv: adds agreement per period")
     args = ap.parse_args()
 
     labels = load_config("annotation.yaml")["labels"]
@@ -26,8 +30,16 @@ def main():
     if missing.sum():
         print("  empty label cells (not counted):",
               ", ".join(f"{a}: {n}" for a, n in missing.items() if n))
-    for label, alpha in alpha_per_label(long, labels).items():
-        print(f"  {label:15} alpha = {alpha:.3f}")
+    groups = [("all", long)]
+    if args.key:
+        period = pd.read_csv(args.key).set_index("id_naglowka")["period"]
+        long["period"] = long["item_id"].map(period)
+        groups += list(long.groupby("period"))
+    for name, g in groups:
+        alpha, kappa = alpha_per_label(g, labels), kappa_per_label(g, labels)
+        for label in labels:
+            print(f"  {name:11} {label:12} alpha = {alpha[label]:.3f}  Fleiss kappa = {kappa[label]:.3f}"
+                  f"  (items: {g['item_id'].nunique()})")
 
 
 if __name__ == "__main__":
