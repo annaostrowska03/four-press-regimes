@@ -1,26 +1,35 @@
-# Filled from the probe (src/harvest/probe.py). Post-1939: text only, never scans.
+# Sources per period. All texts are Polish. Post-1945 texts are not public domain:
+# they are used for research and annotation only and are not committed (.gitignore).
+
+# 1918-39 and 1939-45: Polona (National Library), public domain issues only.
+# Kurjer Warszawski and Kurjer Poranny were dropped: their front pages are mostly ads.
 titles:
-  interwar:   ["Kurjer Warszawski", "Ilustrowany Kuryer Codzienny", "Gazeta Polska"]
-  occupation: ["Nowy Kurier Warszawski", "Goniec Krakowski"]
-  prl:        ["Trybuna Ludu", "Życie Warszawy", "Express Wieczorny"]
-  post1989:   ["Gazeta Wyborcza", "Rzeczpospolita"]
-# Probe 12.11.2026, 5 random dates per period (data/raw/probe.csv; interwar and
-# occupation rows from the console log of an interrupted run).
-findings:
-  interwar:
-    "Kurjer Warszawski": "5/5 dates, public domain - main source"
-    "Ilustrowany Kuryer Codzienny": "1/5 in Polona, marked protected; use Malopolska Digital Library"
-    "Gazeta Polska": "2/5, marked protected despite pre-1939 date - check licence"
-  occupation:
-    "Nowy Kurier Warszawski": "4/5 (none on 1939-09-27, before the title started), public domain"
-    "Goniec Krakowski": "0/5 - not in Polona under this title"
-  prl:
-    "Trybuna Ludu": "4/5, protected (text only)"
-    "Życie Warszawy": "4/5, protected (text only)"
-    "Express Wieczorny": "3/5, protected (text only)"
-  post1989:
-    "Gazeta Wyborcza": "3/5 (1990, 1990, 1996); none for 2007 and 2022"
-    "Rzeczpospolita": "0/5"
+  interwar:   ["Dobry Wieczór", "ABC", "Robotnik"]
+  occupation: ["Nowy Kurier Warszawski"]
+  prl:        ["Trybuna Ludu", "Życie Warszawy", "Express Wieczorny"]   # probe only: protected in Polona
+  post1989:   ["Gazeta Wyborcza", "Rzeczpospolita"]                     # probe only: protected in Polona
+alto_endpoint: "https://polona.pl/api/search-service/download/library-objects/{object_id}/ocr_alto"
+
+# 1945-89: Głos Wielkopolski in the Wielkopolska Digital Library (WBC), PDF text layer.
+# Rights: "dla wszystkich w zakresie dozwolonego użytku". Available up to about 1984.
+wbc_titles: ["Głos Wielkopolski"]
+
+# 1989-now, three sources (no source found for 1989-92):
+# - 1993-2002: Korpus Rzeczpospolitej (D. Weiss), research use only, no redistribution;
+#   titles from the whole paper (no page numbers). Local file: data/raw/rzeczpospolita/.
+# - about 1998-2017: archived home pages, Wayback Machine (the archive often refuses
+#   requests; harvest_web.py stops after 3 connection errors).
+web_sites: ["www.onet.pl", "www.gazeta.pl", "rp.pl", "www.wp.pl", "www.fakt.pl", "www.se.pl"]
+# - 2018-now: national news home pages in the GDELT Global Frontpage Graph.
+gdelt_sites: ["https://www.onet.pl/", "https://www.wp.pl/", "https://www.interia.pl/",
+              "https://wydarzenia.interia.pl/", "https://www.se.pl/", "https://www.fakt.pl/",
+              "https://www.rp.pl/", "https://wyborcza.pl/", "https://www.gazeta.pl/",
+              "https://tvn24.pl/", "https://www.polsatnews.pl/", "https://www.tvp.info/",
+              "https://dorzeczy.pl/", "https://wpolityce.pl/", "https://www.newsweek.pl/",
+              "https://www.money.pl/"]
+
+# Known limits
 gaps:
-  - "post1989 after ~2000: no issues in Polona; need another source (publisher archives, e-press)"
-  - "ALTO download endpoint for an issue: not verified yet"
+  - "Polona: post-1939 issues are protected and return 403 (only BN reading rooms / Academica)"
+  - "WBC: Głos Wielkopolski only up to about 1984; it is a regional paper"
+  - "post-1989: nothing for 1989-92; 1993-2002 not front pages; later years are home pages, not print"
