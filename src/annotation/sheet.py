@@ -45,6 +45,8 @@ def write_sheet(path, batch_no: int, sheet: pd.DataFrame, labels: list[str], fla
     ws.append(list(sheet.columns))
     for row in sheet.itertuples(index=False):
         ws.append(list(row))
+    for (cell,) in ws.iter_rows(min_row=2, min_col=2, max_col=2):  # headline: wrap, never cut off
+        cell.alignment = Alignment(wrap_text=True, vertical="top")
     for cell in ws[1]:
         cell.font = Font(bold=True)
     ws.freeze_panes = "C2"
