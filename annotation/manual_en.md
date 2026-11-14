@@ -27,6 +27,6 @@ Real examples from our data: TAK „Szok! Emisja »Klanu« w TVP1 zawieszona. To
 6. Three people label each headline independently; do not consult others.
 
 ## Consent and alternative task *(to be confirmed with the instructor)*
-Your annotations will be used in the team's project and may be published with the corpus **only in pseudonymised form** (annotator number instead of name). Participation is voluntary; if you do not agree, you can do an alternative task agreed with the instructor, with no effect on your grade. How consent is recorded (e.g. a short separate form) will be agreed with the instructor. Some 1939–1945 headlines come from occupation press (German propaganda in Polish) and are shown for research purposes only.
+Your annotations will be used in the team's project and may be published with the corpus **only anonymously**: no names are collected, a batch has only a number. Participation is voluntary; if you do not agree, you can do an alternative task agreed with the instructor, with no effect on your grade. How consent is recorded (e.g. a short separate form) will be agreed with the instructor. Some 1939–1945 headlines come from occupation press (German propaganda in Polish) and are shown for research purposes only.
 
 Contact: Anna Ostrowska, 01180729@pw.edu.pl

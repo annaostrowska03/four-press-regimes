@@ -18,7 +18,7 @@ GUIDE_PL = [
     "Nie zmieniaj tekstu nagłówków, numerów (id) ani nazwy pliku. Zapisz i oddaj plik.",
 ]
 CONSENT_PL = ("Zgadzam się na wykorzystanie moich anotacji w projekcie i ich publikację w formie "
-              "pseudonimizowanej (numer zamiast imienia)")
+              "anonimowej (bez imienia, tylko numer paczki)")
 
 
 # ---------------------------------------------------------------- Word

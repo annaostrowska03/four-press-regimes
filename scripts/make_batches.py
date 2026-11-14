@@ -58,7 +58,7 @@ def main():
     if guide.exists():
         shutil.copy(guide, send / "instrukcja.pdf")
     pd.DataFrame({"paczka": [f"paczka_{a:0{width}d}" for a in batches],
-                  "imię i nazwisko": "", "format (xlsx/docx/txt)": "", "oddane (TAK/NIE)": ""}) \
+                  "zajęta (wpisz X)": "", "format (xlsx/docx/txt)": "", "oddana (X)": ""}) \
         .to_excel(send / "zapisy.xlsx", index=False)
 
     key = key[[c for c in KEY_COLUMNS if c in key.columns]].rename(columns={"item_id": "id_naglowka",

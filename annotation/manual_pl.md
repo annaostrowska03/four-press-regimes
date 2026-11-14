@@ -83,12 +83,12 @@ Słowa silnie wartościujące lub budzące emocje ponad potrzebę informacji: �
 
 ## Kolejność pracy
 1. Przeczytaj tę instrukcję (5 min).
-2. Wpisz się na listę przy pierwszym wolnym numerze paczki, otwórz swoją paczkę w wybranym formacie, wpisz TAK/NIE w polu zgody (Excel: żółta komórka w zakładce „Instrukcja”; Word: pierwsza tabela; txt: linia „ZGODA”) i idź po kolei od góry.
+2. W pliku `zapisy.xlsx` wpisz X przy pierwszym wolnym numerze paczki (bez imienia: anotacja jest anonimowa), otwórz swoją paczkę w wybranym formacie, wpisz TAK/NIE w polu zgody (Excel: żółta komórka w zakładce „Instrukcja”; Word: pierwsza tabela; txt: linia „ZGODA”) i idź po kolei od góry.
 3. Pod koniec sprawdź, czy przy każdym wierszu jest TAK albo NIE (pusta komórka = brak oceny).
 4. Zapisz plik bez zmiany nazwy i oddaj go wskazanym kanałem.
 
 ## Zgoda i zadanie alternatywne *(do potwierdzenia z prowadzącą)*
-Twoje anotacje zostaną użyte w projekcie zespołu (analiza, raport) i mogą zostać opublikowane razem z korpusem **wyłącznie w formie pseudonimizowanej** (numer anotatora zamiast imienia). Udział jest dobrowolny. Jeśli nie zgadzasz się na wykorzystanie swoich anotacji, możesz wykonać **zadanie alternatywne** ustalone z prowadzącą, bez wpływu na ocenę. Sposób potwierdzenia zgody (np. krótki osobny formularz) ustalamy z prowadzącą.
+Twoje anotacje zostaną użyte w projekcie zespołu (analiza, raport) i mogą zostać opublikowane razem z korpusem **wyłącznie anonimowo**: nie zbieramy imion, paczka ma tylko numer. Udział jest dobrowolny. Jeśli nie zgadzasz się na wykorzystanie swoich anotacji, możesz wykonać **zadanie alternatywne** ustalone z prowadzącą, bez wpływu na ocenę. Sposób potwierdzenia zgody (np. krótki osobny formularz) ustalamy z prowadzącą.
 
 Niektóre nagłówki z lat 1939–1945 pochodzą z prasy okupacyjnej (propaganda niemiecka w języku polskim). Pokazujemy je wyłącznie w celach badawczych.
 

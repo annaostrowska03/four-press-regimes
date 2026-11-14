@@ -19,7 +19,7 @@ GUIDE = [
     "5. Nie zmieniaj tekstu nagłówków ani nazwy pliku. Zapisz i oddaj plik.",
     "",
     "Zgadzam się na wykorzystanie moich anotacji w projekcie i ich publikację w formie "
-    "pseudonimizowanej (numer zamiast imienia). Wpisz TAK lub NIE w żółtej komórce poniżej.",
+    "anonimowej (bez imienia, tylko numer paczki). Wpisz TAK lub NIE w żółtej komórce poniżej.",
 ]
 CONSENT_CELL = f"A{len(GUIDE) + 1}"
 SHEET_NAME = "Nagłówki"
