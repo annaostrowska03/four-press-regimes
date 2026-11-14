@@ -13,6 +13,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.annotation.batches import BatchPlan, annotation_sheet, make_batches  # noqa: E402
+from src.annotation.documents import write_docx, write_txt  # noqa: E402
 from src.annotation.sheet import write_sheet  # noqa: E402
 from src.periods import ROOT, load_config  # noqa: E402
 
@@ -48,13 +49,16 @@ def main():
     width = max(3, len(str(plan.n_students)))
     for a, batch in batches.items():
         sheet = annotation_sheet(batch, cfg["labels"], cfg["flags"])
-        write_sheet(send / f"paczka_{a:0{width}d}.xlsx", a, sheet, cfg["labels"], cfg["flags"])
+        name = f"paczka_{a:0{width}d}"
+        write_sheet(send / f"{name}.xlsx", a, sheet, cfg["labels"], cfg["flags"])
+        write_docx(send / f"{name}.docx", a, batch)
+        write_txt(send / f"{name}.txt", a, batch)
 
     guide = ROOT / "annotation/instrukcja.pdf"
     if guide.exists():
         shutil.copy(guide, send / "instrukcja.pdf")
-    pd.DataFrame({"paczka": [f"paczka_{a:0{width}d}.xlsx" for a in batches],
-                  "imię i nazwisko": "", "oddane (TAK/NIE)": ""}) \
+    pd.DataFrame({"paczka": [f"paczka_{a:0{width}d}" for a in batches],
+                  "imię i nazwisko": "", "format (xlsx/docx/txt)": "", "oddane (TAK/NIE)": ""}) \
         .to_excel(send / "zapisy.xlsx", index=False)
 
     key = key[[c for c in KEY_COLUMNS if c in key.columns]].rename(columns={"item_id": "id_naglowka",

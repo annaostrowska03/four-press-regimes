@@ -52,22 +52,42 @@ def to_label(value):
     return None
 
 
-def read_sheets(folder: str | Path) -> pd.DataFrame:
-    """Long table (annotator, item_id, label columns...) from batch_XX.csv/xlsx files."""
-    frames = []
+def read_one(path: Path) -> tuple[pd.DataFrame, object]:
+    """(rows, consent) from one returned batch: .xlsx, .docx, .txt or .csv."""
+    from src.annotation.documents import read_docx, read_txt
+
+    if path.suffix == ".csv":
+        return pd.read_csv(path), None
+    if path.suffix == ".docx":
+        return read_docx(path)
+    if path.suffix == ".txt":
+        return read_txt(path)
+    df = pd.read_excel(path, sheet_name=SHEET_NAME)
+    wb = load_workbook(path, read_only=True)
+    consent = wb["Instrukcja"][CONSENT_CELL].value
+    wb.close()
+    return df, consent
+
+
+def read_sheets(folder: str | Path, label: str = "clickbait") -> pd.DataFrame:
+    """Long table (annotator, item_id, label columns, consent) from returned batches.
+
+    Batches may come back as .xlsx, .docx or .txt. If one batch number was returned in
+    several formats, the file with the most filled labels is used.
+    """
+    best = {}
     for path in sorted([*Path(folder).glob("batch_*.*"), *Path(folder).glob("paczka_*.*")]):
-        if path.suffix not in {".csv", ".xlsx"}:
+        if path.suffix not in {".csv", ".xlsx", ".docx", ".txt"}:
             continue
-        if path.suffix == ".csv":
-            df, consent = pd.read_csv(path), None
-        else:
-            df = pd.read_excel(path, sheet_name=SHEET_NAME)
-            consent = load_workbook(path, read_only=True)["Instrukcja"][CONSENT_CELL].value
+        df, consent = read_one(path)
         df = df.rename(columns={"id": "item_id", "naglowek": "headline"})
-        df["annotator"] = path.stem.split("_", 1)[1]
-        df["consent"] = consent
-        frames.append(df)
-    return pd.concat(frames, ignore_index=True)
+        annotator = path.stem.split("_", 1)[1]
+        filled = df[label].map(to_label).notna().sum() if label in df else 0
+        if annotator not in best or filled > best[annotator][0]:
+            best[annotator] = (filled, df.assign(annotator=annotator, consent=consent))
+    if not best:
+        raise FileNotFoundError(f"no filled batches in {folder}")
+    return pd.concat([df for _, df in best.values()], ignore_index=True)
 
 
 def alpha_per_label(long: pd.DataFrame, labels: list[str], skip_flag: str = "nieczytelne") -> dict:
