@@ -1,0 +1,9 @@
+# Team pilot on 13.11: 4 of us label the same 30 headlines.
+n_students: 4
+per_hour: 30
+k: 4
+anchor_share: 0.0
+gold_share: 0.0
+seed: 13112026
+labels: [clickbait]   # TAK / NIE for every headline; empty = not labelled
+flags: [nieczytelne]

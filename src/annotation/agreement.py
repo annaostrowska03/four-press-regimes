@@ -1,0 +1,98 @@
+"""Krippendorff's alpha (nominal) for filled annotation sheets."""
+from collections import Counter
+from itertools import permutations
+from pathlib import Path
+
+import pandas as pd
+from openpyxl import load_workbook
+
+from src.annotation.sheet import CONSENT_CELL, SHEET_NAME
+
+
+def krippendorff_alpha(units: dict) -> float:
+    """Nominal alpha. `units` maps item -> list of values from different coders
+    (missing values left out). Items with fewer than 2 values are ignored.
+    """
+    coincidence = Counter()
+    for values in units.values():
+        m = len(values)
+        if m < 2:
+            continue
+        for a, b in permutations(range(m), 2):
+            coincidence[(values[a], values[b])] += 1 / (m - 1)
+    n_c = Counter()
+    for (a, _), w in coincidence.items():
+        n_c[a] += w
+    n = sum(n_c.values())
+    if n <= 1:
+        return float("nan")
+    observed = sum(w for (a, b), w in coincidence.items() if a != b)
+    expected = (n * n - sum(v * v for v in n_c.values())) / (n - 1)
+    if expected == 0:
+        return 1.0  # every coder gave the same single value everywhere
+    return 1 - observed / expected
+
+
+def to_binary(value) -> int:
+    """Sheet cell -> 0/1: anything ticked (1, x, tak, yes, True) counts as 1."""
+    if pd.isna(value):
+        return 0
+    return int(str(value).strip().casefold() in {"1", "x", "tak", "t", "yes", "y", "true", "1.0"})
+
+
+def to_label(value):
+    """Label cell -> 1 (TAK/1/x/yes), 0 (NIE/0/no) or None (empty: not labelled)."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    v = str(value).strip().casefold()
+    if v in {"tak", "t", "1", "1.0", "x", "yes", "y", "true"}:
+        return 1
+    if v in {"nie", "n", "0", "0.0", "no", "false"}:
+        return 0
+    return None
+
+
+def read_sheets(folder: str | Path) -> pd.DataFrame:
+    """Long table (annotator, item_id, label columns...) from batch_XX.csv/xlsx files."""
+    frames = []
+    for path in sorted([*Path(folder).glob("batch_*.*"), *Path(folder).glob("paczka_*.*")]):
+        if path.suffix not in {".csv", ".xlsx"}:
+            continue
+        if path.suffix == ".csv":
+            df, consent = pd.read_csv(path), None
+        else:
+            df = pd.read_excel(path, sheet_name=SHEET_NAME)
+            consent = load_workbook(path, read_only=True)["Instrukcja"][CONSENT_CELL].value
+        df = df.rename(columns={"id": "item_id", "naglowek": "headline"})
+        df["annotator"] = path.stem.split("_", 1)[1]
+        df["consent"] = consent
+        frames.append(df)
+    return pd.concat(frames, ignore_index=True)
+
+
+def alpha_per_label(long: pd.DataFrame, labels: list[str], skip_flag: str = "nieczytelne") -> dict:
+    """Alpha for each label; with several labels also "any" (at least one = 1).
+
+    Labels are explicit TAK/NIE: empty cells are missing, not "no". Rows flagged
+    unreadable are skipped.
+    """
+    df = long.copy()
+    if skip_flag in df:
+        df = df[df[skip_flag].map(to_binary) == 0]
+    for col in labels:
+        df[col] = df[col].map(to_label)
+    cols = list(labels)
+    if len(labels) > 1:
+        df["any"] = df[labels].max(axis=1, skipna=True)
+        cols.append("any")
+    out = {}
+    for col in cols:
+        known = df[df[col].notna()]
+        out[col] = krippendorff_alpha(known.groupby("item_id")[col].apply(list).to_dict())
+    return out
+
+
+def missing_labels(long: pd.DataFrame, labels: list[str]) -> pd.Series:
+    """Number of empty label cells per annotator (items they did not decide)."""
+    empty = long[labels].map(to_label).isna().any(axis=1)
+    return empty.groupby(long["annotator"]).sum()

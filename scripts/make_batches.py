@@ -1,0 +1,69 @@
+"""Make annotation batches (xlsx), the sign-up sheet and the team key.
+
+Usage: python scripts/make_batches.py --allow-review
+Sizes: config/annotation.yaml
+Output: data/batches/do_rozeslania/, data/batches/klucz.xlsx
+"""
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.annotation.batches import BatchPlan, annotation_sheet, make_batches  # noqa: E402
+from src.annotation.sheet import write_sheet  # noqa: E402
+from src.periods import ROOT, load_config  # noqa: E402
+
+KEY_COLUMNS = ["item_id", "text", "period", "newspaper", "date", "source", "license",
+               "extraction", "group", "annotators", "id"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--headlines", default=ROOT / "data/processed/headlines.csv")
+    ap.add_argument("--out", default=ROOT / "data/batches")
+    ap.add_argument("--config", default="annotation.yaml",
+                    help="file in config/ (e.g. annotation_pilot.yaml)")
+    ap.add_argument("--allow-review", action="store_true",
+                    help="keep headlines flagged needs_review (default: drop them)")
+    args = ap.parse_args()
+
+    cfg = load_config(args.config)
+    plan = BatchPlan.from_config(cfg)
+    print(f"{plan.n_students} batches x {plan.per_hour} headlines "
+          f"({plan.n_anchor} anchor, {plan.n_gold} gold, {plan.regular_per_batch} regular), "
+          f"k={plan.k} -> {plan.n_required} distinct headlines needed")
+
+    df = pd.read_csv(args.headlines)
+    if "needs_review" in df and not args.allow_review:
+        df = df[~df["needs_review"].astype(bool)]
+    print("available per period:", df["period"].value_counts().to_dict())
+
+    batches, key = make_batches(df, plan, seed=cfg["seed"])
+    out = Path(args.out)
+    send = out / "do_rozeslania"
+    send.mkdir(parents=True, exist_ok=True)
+    width = max(3, len(str(plan.n_students)))
+    for a, batch in batches.items():
+        sheet = annotation_sheet(batch, cfg["labels"], cfg["flags"])
+        write_sheet(send / f"paczka_{a:0{width}d}.xlsx", a, sheet, cfg["labels"], cfg["flags"])
+
+    guide = ROOT / "annotation/instrukcja.pdf"
+    if guide.exists():
+        shutil.copy(guide, send / "instrukcja.pdf")
+    pd.DataFrame({"paczka": [f"paczka_{a:0{width}d}.xlsx" for a in batches],
+                  "imię i nazwisko": "", "oddane (TAK/NIE)": ""}) \
+        .to_excel(send / "zapisy.xlsx", index=False)
+
+    key = key[[c for c in KEY_COLUMNS if c in key.columns]].rename(columns={"item_id": "id_naglowka",
+                                                                           "id": "id_korpusu"})
+    key.to_csv(out / "klucz.csv", index=False, encoding="utf-8-sig")
+    key.to_excel(out / "klucz.xlsx", index=False)
+    print(f"wrote {len(batches)} batches to {send} and the key to {out / 'klucz.xlsx'}")
+    print("selected per period:", key["period"].value_counts().to_dict())
+
+
+if __name__ == "__main__":
+    main()
