@@ -1,8 +1,9 @@
 """Copy review decisions from review sheets back to the candidate files.
 
 Usage: python scripts/apply_review.py [--sheet data/interim/review.xlsx ...]
-keep = YES -> keep=1, NO -> keep=0; corrected_text replaces the text and sets keep=1.
-Several people can review separate copies: pass each file with --sheet.
+choice = A (or YES) -> keep=1; B / C -> that version's text, keep=1; NO -> keep=0.
+corrected_text replaces the text and sets keep=1. Several people can review separate
+copies: pass each file with --sheet.
 """
 import argparse
 import sys
@@ -13,16 +14,18 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.periods import ROOT  # noqa: E402
 
-YES, NO = {"YES", "Y", "TAK", "T", "1"}, {"NO", "N", "NIE", "0"}
+YES, NO = {"A", "YES", "Y", "TAK", "T", "1"}, {"NO", "N", "NIE", "0"}
 
 
 def decisions(path) -> pd.DataFrame:
-    sheets = pd.read_excel(path, sheet_name=None, dtype={"keep": str, "corrected_text": str})
-    rows = [df for df in sheets.values() if "cand_file" in df]
-    df = pd.concat(rows, ignore_index=True)
-    df["keep"] = df["keep"].fillna("").str.strip().str.upper()
-    df["corrected_text"] = df["corrected_text"].fillna("").str.strip()
-    return df[(df["keep"] != "") | (df["corrected_text"] != "")]
+    sheets = pd.read_excel(path, sheet_name=None, dtype=str)
+    df = pd.concat([d for d in sheets.values() if "cand_file" in d], ignore_index=True)
+    if "choice" not in df and "keep" in df:  # older sheets
+        df["choice"] = df["keep"]
+    for c in ("choice", "corrected_text", "B", "C"):
+        df[c] = df.get(c, pd.Series("", index=df.index)).fillna("").astype(str).str.strip()
+    df["choice"] = df["choice"].str.upper()
+    return df[(df["choice"] != "") | (df["corrected_text"] != "")]
 
 
 def apply(dec: pd.DataFrame) -> dict:
@@ -31,12 +34,13 @@ def apply(dec: pd.DataFrame) -> dict:
         path = ROOT / "data/interim" / name
         cand = pd.read_csv(path, dtype={"keep": str})
         for r in g.itertuples():
-            row = int(r.cand_row)
-            if r.corrected_text:
-                cand.at[row, "text"] = r.corrected_text
+            row = int(float(r.cand_row))
+            text = r.corrected_text or (getattr(r, r.choice) if r.choice in ("B", "C") else "")
+            if text:
+                cand.at[row, "text"] = text
                 cand.at[row, "keep"] = "1"
-            elif r.keep in YES | NO:
-                cand.at[row, "keep"] = "1" if r.keep in YES else "0"
+            elif r.choice in YES | NO:
+                cand.at[row, "keep"] = "1" if r.choice in YES else "0"
         cand.to_csv(path, index=False, encoding="utf-8-sig")
         counts[name] = len(g)
     return counts
@@ -47,7 +51,7 @@ def main():
     ap.add_argument("--sheet", nargs="+", default=[ROOT / "data/interim/review.xlsx"])
     args = ap.parse_args()
     dec = pd.concat([decisions(p) for p in args.sheet], ignore_index=True)
-    print(f"{len(dec)} decisions:", dec["keep"].value_counts().to_dict(),
+    print(f"{len(dec)} decisions:", dec["choice"].value_counts().to_dict(),
           f"corrected texts: {(dec['corrected_text'] != '').sum()}")
     for name, n in apply(dec).items():
         print(f"  {name}: {n} rows updated")
