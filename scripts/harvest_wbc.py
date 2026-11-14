@@ -24,7 +24,7 @@ from src.ocr.confidence import text_confidence  # noqa: E402
 from src.periods import ROOT, load_config, random_dates  # noqa: E402
 
 FIELDS = ["period", "date", "newspaper", "edition", "title", "rights", "pdf"]
-OPEN_RIGHTS = ("dozwolonego użytku", "domena publiczna", "public domain")
+OPEN_RIGHTS = ("dozwolonego użytku", "bez ograniczeń", "domena publiczna", "public domain")
 
 
 def main():
