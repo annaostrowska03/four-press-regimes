@@ -3,9 +3,28 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ipynb_checkpoints/
-# Downloads (scans, ALTO, probe output) stay local
+.history
+
+# Downloads (ALTO, page images, PDF text, corpora) stay local; they can be fetched again.
 data/raw/*
 !data/raw/.gitkeep
-# share only after consent
+# ...but harvest metadata (ids, dates, links; no headline text) is needed to rebuild the corpus
+!data/raw/*.csv
+
+# Headline texts that are not public domain: the repository is public.
+# Post-1945 sources (WBC, Rzeczpospolita corpus, web portals) stay local.
+data/interim/pdf_candidates.csv
+data/interim/rz_candidates.csv
+data/interim/web_candidates.csv
+data/interim/gdelt_candidates.csv
+data/processed/headlines.csv
+data/batches/
+# filled annotation sheets: share only after consent
 data/batches_filled/
-.history
+
+# Regenerable outputs
+data/interim/detections_*.csv
+data/interim/ocr_*.csv
+data/interim/viz/
+data/interim/viz.zip
+data/batches_pilot/
