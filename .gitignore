@@ -29,4 +29,5 @@ data/interim/viz/
 data/interim/viz.zip
 data/batches_pilot/
 data/interim/reserve.csv
+data/interim/review*.xlsx
 data/interim/przeglad*.xlsx

@@ -1,70 +1,73 @@
 # four-press-regimes
 
-Nagłówki z pierwszych stron polskiej prasy 1918–dziś. Projekt NLP, PW 2026/27, temat 1.
+Front-page headlines of the Polish press, 1918–today. NLP course project, Warsaw University of Technology 2026/27, topic 1.
 Majstrak, Opała, Ostrowska.
 
-Okresy: 1918–39, 1939–45, 1945–89, 1989–dziś (`config/periods.yaml`).
+Periods: 1918–39, 1939–45, 1945–89, 1989–today (`config/periods.yaml`).
 
-## Uruchomienie
+## Setup
 
 ```
 pip install -r requirements.txt
 pytest
 ```
 
-Zbieranie nagłówków (kandydaci trafiają do `data/interim/*_candidates.csv`):
+Collecting headlines (candidates go to `data/interim/*_candidates.csv`):
 
 ```
-python scripts/harvest_alto.py --per-period 95      # 1918–45: Polona, domena publiczna
+python scripts/harvest_alto.py --per-period 95      # 1918–45: Polona, public domain
 python scripts/extract_alto.py
 python scripts/harvest_wbc.py --per-period 95       # PRL: Głos Wielkopolski (WBC)
-python scripts/harvest_rzeczpospolita.py            # 1993–2002: Korpus Rzeczpospolitej
-python scripts/harvest_web.py                       # ~1998–2017: strony główne (Wayback)
-python scripts/harvest_gdelt.py --hours 12          # 2018–dziś: strony główne (GDELT)
+python scripts/harvest_rzeczpospolita.py            # 1993–2002: Rzeczpospolita corpus
+python scripts/harvest_web.py                       # ~1998–2017: news home pages (Wayback)
+python scripts/harvest_gdelt.py --hours 12          # 2018–today: news home pages (GDELT)
 python scripts/select_headlines.py --per-period 500 # -> data/processed/headlines.csv (+ reserve)
 ```
 
-Ręczny przegląd wybranych nagłówków (`keep`):
+Manual review of the selected headlines (`keep`):
 
 ```
-python scripts/make_review_sheet.py                 # -> data/interim/przeglad.xlsx, kolumna zostaw TAK/NIE
-python scripts/apply_review.py --sheet przeglad_*.xlsx
-python scripts/select_headlines.py                  # odrzucone zastępuje zapas
+python scripts/make_review_sheet.py                 # -> data/interim/review.xlsx, column keep = YES/NO
+python scripts/apply_review.py --sheet review_*.xlsx
+python scripts/select_headlines.py                  # rejected rows are replaced from the reserve
 ```
 
-Wykresy i notatnik PoC:
+Figures and the proof-of-concept notebook:
 
 ```
 python scripts/make_figures.py                      # -> reports/figures/
-python scripts/make_poc_notebook.py                 # -> notebooks/poc_demo.ipynb (uruchomiony)
+python scripts/make_poc_notebook.py                 # -> notebooks/poc_demo.ipynb (executed)
 ```
 
-Detekcja nagłówków, OCR i normalizacja (1918–45, skany w domenie publicznej):
+Headline detection, OCR and spelling normalization (1918–45, public-domain scans):
 
 ```
-python scripts/harvest_images.py                     # obrazy pierwszych stron -> data/raw/images/
+python scripts/harvest_images.py                     # front-page images -> data/raw/images/
 python scripts/detect_headlines.py --method alto --level line --viz
-python scripts/labelstudio_to_gt.py export.json      # ręczne ramki -> data/gt/headline_boxes.csv
+python scripts/labelstudio_to_gt.py export.json      # hand-drawn boxes -> data/gt/headline_boxes.csv
 python scripts/eval_detection.py data/interim/detections_*.csv
-python scripts/run_ocr.py --engines alto easyocr     # OCR ramek wzorcowych
-python scripts/eval_ocr.py data/interim/ocr_*.csv    # CER/WER per okres
-python scripts/eval_normalization.py                 # potrzebna kolumna text_modern
+python scripts/run_ocr.py --engines alto easyocr     # OCR of the ground-truth boxes
+python scripts/eval_ocr.py data/interim/ocr_*.csv    # CER/WER per period
+python scripts/eval_normalization.py                 # needs a text_modern column
 ```
 
-Paczki do anotacji i zgodność:
+Annotation batches and agreement:
 
 ```
 python scripts/make_guide_pdf.py                 # annotation/manual_pl.md -> instrukcja.pdf
-python scripts/make_batches.py --allow-review    # 60 paczek x 100 -> data/batches/do_rozeslania/
-#   (--allow-review: dane osobowe filtruje już select_headlines.py)
-python scripts/agreement.py <folder z wypełnionymi arkuszami>
+python scripts/make_batches.py --allow-review    # 60 batches x 100 (xlsx, docx, txt) -> data/batches/do_rozeslania/
+#   (--allow-review: personal data is already filtered by select_headlines.py)
+python scripts/agreement.py <folder with filled sheets> --key data/batches/klucz.csv
 ```
 
-## Dane
+The annotator guide is in Polish (`annotation/manual_pl.md`, PDF `annotation/instrukcja.pdf`) because the annotators are Polish students; `annotation/manual_en.md` is the English version.
 
-- Polona: stare API (`/api/entities/`, pypolona) nie działa, używamy `/api/search-service/`.
-- Po 1939 tylko tekst nagłówków, bez skanów. Skany i ALTO zostają lokalnie w `data/raw/` (poza gitem).
-- Wyniki sprawdzenia źródeł i braki: `config/sources.yaml`.
-- Korpus Rzeczpospolitej (D. Weiss, (c) Presspublica) wolno używać tylko do badań i nie wolno go udostępniać:
-  jego tytuły nie trafiają do gita (`data/interim/rz_candidates.csv`, `data/processed/headlines.csv`, `data/batches/`).
-- Po 1989: luka 1989–92; 1993–2002 to tytuły z całej gazety (bez numeru strony), od ~1998 strony główne portali.
+## Data
+
+- Polona: the old API (`/api/entities/`, used by pypolona) no longer works; we use `/api/search-service/`.
+- After 1939 only headline text is kept, never scans. Scans and ALTO stay local in `data/raw/` (not in git).
+- Source checks and known gaps: `config/sources.yaml`.
+- The Rzeczpospolita corpus (D. Weiss, (c) Presspublica) may be used for research only and must not be redistributed:
+  its titles never go to git (`data/interim/rz_candidates.csv`, `data/processed/headlines.csv`, `data/batches/`).
+- Post-1989: gap 1989–92; 1993–2002 are titles from the whole paper (no page numbers); from ~1998 news home pages.
+- Texts published in this repository: public-domain headlines (1918–45) only. Later periods are kept as ids, dates and links.
