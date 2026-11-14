@@ -46,11 +46,15 @@ def load(name: str, group_col: str, extraction: str, period: str | None = None) 
         df["period"] = period
     df["group"] = df[group_col].astype(str)
     df["extraction"] = extraction
+    df["cand_file"], df["cand_row"] = name, df.index
     return df
 
 
 def pick(df: pd.DataFrame, n: int, rng: random.Random) -> pd.DataFrame:
-    """Round robin over issues/pages in random order, most prominent first in each."""
+    """Round robin over issues/pages in random order, most prominent first in each.
+
+    A longer pick starts with the same rows as a shorter one (reserve rows come last).
+    """
     groups = [g.sort_values("rank").to_dict("records") for _, g in df.groupby("group")]
     rng.shuffle(groups)
     out = []
@@ -65,6 +69,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-period", type=int, default=500)
     ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--reserve", type=int, default=100,
+                    help="extra headlines per period for review (data/interim/reserve.csv)")
     args = ap.parse_args()
     rng = random.Random(args.seed)
 
@@ -95,29 +101,38 @@ def main():
     print("usable after filters and dedup:")
     print(usable.groupby(["period", "extraction"]).size().to_string())
 
-    chosen = []
+    chosen, reserve = [], []
     for period, g in usable.groupby("period"):
         sources = sorted(g["extraction"].unique())
-        if len(sources) > 1:  # split the quota evenly, give leftovers to larger sources
-            quota, left = {}, args.per_period
-            for i, s in enumerate(sorted(sources, key=lambda s: (g["extraction"] == s).sum())):
-                fair = left // (len(sources) - i)
-                quota[s] = min(fair, int((g["extraction"] == s).sum()))
-                left -= quota[s]
-            sel = pd.concat([pick(g[g["extraction"] == s], quota[s], rng) for s in sources])
-        else:
-            sel = pick(g, args.per_period, rng)
-        chosen.append(sel)
+        quota, left = {}, args.per_period  # split evenly, leftovers go to larger sources
+        for i, src in enumerate(sorted(sources, key=lambda x: (g["extraction"] == x).sum())):
+            quota[src] = min(left // (len(sources) - i), int((g["extraction"] == src).sum()))
+            left -= quota[src]
+        for src in sources:
+            part = g[g["extraction"] == src]
+            extra = round(args.reserve * quota[src] / max(args.per_period, 1))
+            # Rows confirmed by hand (keep=1) come first; then the automatic order.
+            confirmed = part[part["reviewed"] & (pd.to_numeric(part["keep"], errors="coerce") == 1)]
+            ordered = pick(part.drop(confirmed.index), quota[src] + extra, rng)
+            ordered = pd.concat([confirmed, ordered], ignore_index=True)
+            chosen.append(ordered.iloc[:quota[src]])
+            reserve.append(ordered.iloc[quota[src]:quota[src] + extra])
+        sel = pd.concat(chosen[-len(sources):])
         print(f"{period}: {len(sel)} selected", sel["extraction"].value_counts().to_dict())
     out = pd.concat(chosen, ignore_index=True)
     out["date"] = out["date"].astype(str)
     out.insert(0, "id", [f"h{n:05d}" for n in range(1, len(out) + 1)])
     out["text_norm"] = out["text"].map(normalize_text)
     cols = ["id", "period", "newspaper", "date", "text", "text_norm", "source", "license",
-            "extraction", "conf", "reviewed", "needs_review"]
+            "extraction", "conf", "reviewed", "needs_review", "cand_file", "cand_row"]
     path = ROOT / "data/processed/headlines.csv"
     out[[c for c in cols if c in out.columns]].to_csv(path, index=False, encoding="utf-8-sig")
     print(f"{len(out)} headlines -> {path}")
+    res = pd.concat(reserve, ignore_index=True)
+    res["date"] = res["date"].astype(str)
+    res[[c for c in cols if c in res.columns and c != "id"]].to_csv(
+        ROOT / "data/interim/reserve.csv", index=False, encoding="utf-8-sig")
+    print(f"{len(res)} reserve headlines -> data/interim/reserve.csv")
 
 
 if __name__ == "__main__":
