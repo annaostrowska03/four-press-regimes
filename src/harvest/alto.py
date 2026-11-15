@@ -165,22 +165,32 @@ def parse_lines(xml: bytes | str) -> list[Line]:
 
 def line_headline_candidates(lines: list[Line], min_ratio: float = 1.6, max_chars: int = 200,
                              drop_boilerplate: bool = True,
-                             continue_ratio: float | None = 1.25) -> list[Block]:
+                             continue_ratio: float | None = 1.25, bridge: bool = False,
+                             title_only: bool = False) -> list[Block]:
     """Headlines from line heights: consecutive tall lines of one block form one headline.
 
     Finds headlines that the OCR put in one block with their article, where the
     block-level size is the body size. A headline starts at a line >= min_ratio x
     the page's median line height; following lines of the same block join it while
     they are >= continue_ratio x median (subtitles set smaller than the title).
-    `size` of a result is its median line height.
+    bridge: also keep one smaller line between two tall ones (a word set in a
+    smaller italic inside a headline). title_only: a line joins only if it is at least
+    0.8 x the first line (no subtitles). `size` of a result is its median line height.
     """
     if not lines:
         return []
     body = statistics.median(ln.height for ln in lines)
     keep_going = (continue_ratio or min_ratio) * body
     groups, current = [], []
-    for ln in lines:
-        if current and current[-1].block == ln.block and ln.height >= keep_going:
+    for i, ln in enumerate(lines):
+        need = max(keep_going, 0.8 * current[0].height) if title_only and current else keep_going
+        if current and current[-1].block == ln.block and ln.height >= need:
+            current.append(ln)
+            continue
+        nxt = lines[i + 1] if i + 1 < len(lines) else None
+        if (bridge and current and current[-1].block == ln.block and nxt is not None
+                and nxt.block == ln.block and len(ln.text) <= 30 and ln.height < current[-1].height
+                and nxt.height >= max(min_ratio * body, 0.85 * current[0].height)):
             current.append(ln)
             continue
         if current:

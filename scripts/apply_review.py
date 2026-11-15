@@ -1,7 +1,7 @@
 """Copy review decisions from review sheets back to the candidate files.
 
 Usage: python scripts/apply_review.py [--sheet data/interim/review.xlsx ...]
-choice = A (or YES) -> keep=1; B / C -> that version's text, keep=1; NO -> keep=0.
+choice = A (or YES) -> keep=1; B-H -> that version's text, keep=1; NO -> keep=0.
 corrected_text replaces the text and sets keep=1. Several people can review separate
 copies: pass each file with --sheet.
 """
@@ -14,6 +14,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.periods import ROOT  # noqa: E402
 
+OTHER = ["B", "C", "D", "E", "F", "G", "H"]  # versions besides A
 YES, NO = {"A", "YES", "Y", "TAK", "T", "1"}, {"NO", "N", "NIE", "0"}
 
 
@@ -22,7 +23,7 @@ def decisions(path) -> pd.DataFrame:
     df = pd.concat([d for d in sheets.values() if "cand_file" in d], ignore_index=True)
     if "choice" not in df and "keep" in df:  # older sheets
         df["choice"] = df["keep"]
-    for c in ("choice", "corrected_text", "B", "C"):
+    for c in ("choice", "corrected_text", *OTHER):
         df[c] = df.get(c, pd.Series("", index=df.index)).fillna("").astype(str).str.strip()
     df["choice"] = df["choice"].str.upper()
     return df[(df["choice"] != "") | (df["corrected_text"] != "")]
@@ -35,10 +36,12 @@ def apply(dec: pd.DataFrame) -> dict:
         cand = pd.read_csv(path, dtype={"keep": str})
         for r in g.itertuples():
             row = int(float(r.cand_row))
-            text = r.corrected_text or (getattr(r, r.choice) if r.choice in ("B", "C") else "")
+            text = r.corrected_text or (getattr(r, r.choice) if r.choice in OTHER else "")
             if text:
                 cand.at[row, "text"] = text
                 cand.at[row, "keep"] = "1"
+                if "main_title" in cand:
+                    cand.at[row, "main_title"] = ""  # use the chosen text as it is
             elif r.choice in YES | NO:
                 cand.at[row, "keep"] = "1" if r.choice in YES else "0"
         cand.to_csv(path, index=False, encoding="utf-8-sig")
