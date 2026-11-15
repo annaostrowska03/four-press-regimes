@@ -5,6 +5,8 @@ import time
 import requests
 from bs4 import BeautifulSoup, UnicodeDammit
 
+from src.harvest.articles import absolute, is_article_url
+
 CDX = "https://web.archive.org/cdx/search/cdx"
 PAUSE_S = 4.0  # seconds between requests
 HEADERS = {"User-Agent": "four-press-regimes research (NLP course, WUT)"}
@@ -44,13 +46,35 @@ def _clean(text: str) -> str:
     return " ".join(text.split())
 
 
+def _href(el) -> str:
+    """Link of a headline element: itself, a link inside it, or a link around it."""
+    if el.name == "a":
+        return el.get("href") or ""
+    inner = el.find("a", href=True)
+    if inner:
+        return inner["href"]
+    outer = el.find_parent("a", href=True)
+    return outer["href"] if outer else ""
+
+
 def headline_candidates(html: str, top_k: int = 15, min_words: int = 3,
-                        max_chars: int = 200) -> list[dict]:
+                        max_chars: int = 200, base_url: str | None = None) -> list[dict]:
     """Likely headlines of a home page, most prominent first.
 
     Score: heading tag (h1-h3) +2, class/id hinting a headline +1, and earlier on
     the page is better. Navigation, short labels and duplicates are dropped.
+    With base_url, only links to articles of the same site are kept (no adverts,
+    sections or services) and each candidate gets its article "url". Old pages whose
+    links are opaque redirects ("href=df2", Onet 2004-06) have no article links at all;
+    they are then kept unfiltered, without urls.
     """
+    if base_url:
+        found = _candidates(html, top_k, min_words, max_chars, base_url)
+        return found or _candidates(html, top_k, min_words, max_chars, None)
+    return _candidates(html, top_k, min_words, max_chars, None)
+
+
+def _candidates(html, top_k, min_words, max_chars, base_url) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "noscript", "nav", "footer", "form"]):
         tag.decompose()
@@ -63,6 +87,11 @@ def headline_candidates(html: str, top_k: int = 15, min_words: int = 3,
             continue
         if sum(c.isalpha() for c in text) < 0.6 * len(text):
             continue  # dates, scores, prices
+        url = ""
+        if base_url:
+            url = absolute(_href(el), base_url)
+            if not is_article_url(url, base_url):
+                continue
         key = text.casefold()
         if key in seen:
             continue
@@ -73,6 +102,6 @@ def headline_candidates(html: str, top_k: int = 15, min_words: int = 3,
             attrs += " " + " ".join([*(parent.get("class") or []), parent.get("id") or ""])
         heading = el.name in ("h1", "h2", "h3") or (parent is not None and parent.name in ("h1", "h2", "h3"))
         score = 2 * heading + bool(HINT.search(attrs)) + (1 - pos / max(len(elements), 1))
-        scored.append({"text": text, "score": round(score, 3), "tag": el.name})
+        scored.append({"text": text, "score": round(score, 3), "tag": el.name, "url": url})
     scored.sort(key=lambda d: -d["score"])
     return scored[:top_k]

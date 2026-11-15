@@ -1,7 +1,9 @@
 """Post-1989 headline candidates from national news home pages (GDELT, 2018-now).
 
-Usage: python scripts/harvest_gdelt.py --hours 12
-Output: data/interim/gdelt_candidates.csv
+Usage: python scripts/harvest_gdelt.py --hours 12 [--refresh]
+Only links to articles of the same portal are kept (no adverts, sections, services).
+--refresh: harvest the dates in data/raw/gdelt_harvest.csv again (new candidate file).
+Output: data/interim/gdelt_candidates.csv (with the article url)
 """
 import argparse
 import datetime as dt
@@ -22,7 +24,8 @@ START = dt.date(2018, 3, 5)  # GFG coverage starts in March 2018
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hours", type=int, default=12, help="hourly files (dates) to use")
-    ap.add_argument("--top-k", type=int, default=15)
+    ap.add_argument("--top-k", type=int, default=25)
+    ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--seed", type=int, default=2026)
     args = ap.parse_args()
 
@@ -36,13 +39,16 @@ def main():
     meta = pd.read_csv(meta_path) if meta_path.exists() else pd.DataFrame(columns=["date", "sites", "headlines"])
     cand_path = ROOT / "data/interim/gdelt_candidates.csv"
     cands = pd.read_csv(cand_path) if cand_path.exists() else pd.DataFrame()
+    if args.refresh:
+        dates = sorted(set(dates) | {dt.date.fromisoformat(d) for d in meta["date"].astype(str)})
+        meta, cands = meta.iloc[0:0], pd.DataFrame()
 
     for date in sorted(dates):
         if date.isoformat() in set(meta["date"].astype(str)):
             continue
         hour = dt.datetime(date.year, date.month, date.day, 12)
         try:
-            found = headlines_by_site(stream_links(hour, sites), top_k=args.top_k)
+            found = headlines_by_site(stream_links(hour, sites), top_k=args.top_k, articles_only=True)
         except Exception as e:
             print(f"{date}: {type(e).__name__} {str(e)[:80]}")
             continue
@@ -50,8 +56,8 @@ def main():
                  "newspaper": site, "date": date.isoformat(),
                  "license": "GDELT GFG (open data); text only",
                  "source": f"gdelt-gfg {hour:%Y%m%d%H}0000 link {link_id}",
-                 "text": text, "conf": text_confidence(text)}
-                for site, items in sorted(found.items()) for i, (link_id, text) in enumerate(items, 1)]
+                 "text": text, "conf": text_confidence(text), "url": url}
+                for site, items in sorted(found.items()) for i, (link_id, text, url) in enumerate(items, 1)]
         cands = pd.concat([cands, pd.DataFrame(rows)], ignore_index=True)
         cands.to_csv(cand_path, index=False, encoding="utf-8-sig")
         meta = pd.concat([meta, pd.DataFrame([{"date": date.isoformat(), "sites": len(found),
