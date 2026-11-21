@@ -1,8 +1,4 @@
-"""Normalize pre-1936 Polish spelling (Kurjer -> Kurier, historja -> historia).
-
-A word is changed only if a candidate from PATTERNS is a frequent modern word
-(wordfreq), after the idea of Graliński et al. (2020).
-"""
+"""Normalize pre-1936 Polish spelling (Kurjer -> Kurier, historja -> historia)."""
 import re
 from functools import lru_cache
 from itertools import combinations

@@ -1,11 +1,4 @@
-"""Dictionary post-correction of OCR errors in headlines.
-
-A word that is rare in modern Polish (wordfreq) is replaced by a common word that
-differs by at most two typical OCR confusions (l/ł, S/Ś, 0/O, rn/m, i/t, ...).
-Old spelling is not touched: the confusions do not include the pre-1936 patterns
-(j/i, y/j), and a word is only changed when the result is clearly more frequent.
-Every change is reported, so a reviewer can see and undo it.
-"""
+"""Dictionary post-correction of OCR errors in headlines."""
 import re
 from functools import lru_cache
 from itertools import combinations

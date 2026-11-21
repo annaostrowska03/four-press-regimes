@@ -1,24 +1,19 @@
 """Post-1989 headline candidates from archived home pages (Wayback Machine).
 
 Usage: python scripts/harvest_web.py --per-period 60 [--refresh]
-Only links to articles of the same site are kept.
---refresh: fetch the pages in data/raw/web_harvest.csv again (new candidate file).
-Output: data/raw/web_harvest.csv, data/interim/web_candidates.csv (with the article url)
 """
 import argparse
 import csv
 import random
 import sys
 import time
-from pathlib import Path
 
 import pandas as pd
 import requests
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.wayback import fetch, headline_candidates, snapshot  # noqa: E402
-from src.ocr.confidence import text_confidence  # noqa: E402
-from src.periods import ROOT, load_config, random_dates  # noqa: E402
+from src.harvest.wayback import fetch, headline_candidates, snapshot
+from src.ocr.confidence import text_confidence
+from src.periods import ROOT, load_config, random_dates
 
 PAGE_FIELDS = ["date", "site", "timestamp", "url", "n_candidates"]
 

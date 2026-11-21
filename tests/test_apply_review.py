@@ -1,10 +1,7 @@
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import apply_review  # noqa: E402
+import apply_review
 
 
 def test_choice_picks_version(tmp_path, monkeypatch):

@@ -1,9 +1,4 @@
-"""Headline candidates from an ALTO OCR file: text blocks with the largest type.
-
-This is baseline 1 for headline-region detection: no layout model, only the
-line heights (or font sizes) that the library OCR already records. Candidates
-are reviewed by a person before they enter the corpus.
-"""
+"""Headline candidates from an ALTO OCR file: text blocks with the largest type."""
 import re
 import statistics
 import xml.etree.ElementTree as ET

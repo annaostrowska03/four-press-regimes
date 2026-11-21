@@ -1,27 +1,22 @@
 """Figures for the mid-term video and the Phase 2 report.
 
 Usage: python scripts/make_figures.py
-Needs the local data (data/processed/headlines.csv, candidate files, viz pages).
-Output: reports/figures/*.png (aggregates and public-domain pages only)
 """
+import argparse
 import random
 import re
-import sys
-from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from matplotlib.patches import FancyBboxPatch  # noqa: E402
-from PIL import Image  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.patches import FancyBboxPatch
+from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from select_headlines import auto_ok, load  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from select_headlines import auto_ok, load
+from src.periods import ROOT
 
 OUT = ROOT / "reports/figures"
 PERIODS = ["interwar", "occupation", "prl", "post1989"]
@@ -292,4 +287,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

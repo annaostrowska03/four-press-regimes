@@ -4,15 +4,12 @@ Usage: python scripts/harvest_images.py [--pages 0] [--width 1952]
 """
 import argparse
 import csv
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.images import download_page, page_services  # noqa: E402
-from src.harvest.polona import PUBLIC_DOMAIN  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.harvest.images import download_page, page_services
+from src.harvest.polona import PUBLIC_DOMAIN
+from src.periods import ROOT
 
 FIELDS = ["object_id", "page", "file", "width", "height", "service"]
 

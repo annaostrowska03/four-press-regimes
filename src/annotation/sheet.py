@@ -1,7 +1,5 @@
-"""Excel sheet for one annotator: a short guide with a consent box and the
-headlines with drop-downs (labels: TAK/NIE, flags: 1). Headline text is locked,
-so it cannot be edited by accident (the sheet is protected without a password).
-"""
+"""Excel sheet for one annotator: short guide, then the headlines with TAK/NIE drop-downs.
+The headline text is locked so it cannot be edited by accident."""
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill, Protection

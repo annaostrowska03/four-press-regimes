@@ -1,19 +1,4 @@
-"""Alternative versions of a headline found on a scanned page, for review.
-
-Version A is the title alone (split_title: the tallest lines of the candidate).
-The others:
-  B  the candidate as detected (title with subtitle, if any);
-  C  extended: following smaller lines and pieces below joined, a small word
-     between two tall lines kept;
-  D  the whole OCR text block;
-  E  with the line above: a headline-sized line just above the title joined in
-     front (a kicker such as "Wybuch benzyny" over "Uśmiercił 12 osób");
-  F  looser title: lines down to 0.6 x the tallest one count as title;
-  G  joined with neighbours: headline pieces in separate OCR blocks merged with
-     looser gap and size limits;
-  H  without OCR correction (A as the OCR read it).
-A reviewer picks the best one by looking at the page crop.
-"""
+"""Alternative versions of a headline found on a scanned page, for review."""
 import re
 import statistics
 

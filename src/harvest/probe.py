@@ -1,7 +1,4 @@
-"""Check which titles have an issue in Polona on random dates.
-
-Usage: python -m src.harvest.probe --n 5
-"""
+"""Check which titles have an issue in Polona on random dates."""
 import argparse
 import csv
 from pathlib import Path

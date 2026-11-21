@@ -5,13 +5,11 @@ Usage: python scripts/make_guide_pdf.py
 import argparse
 import html
 import re
-import sys
 from pathlib import Path
 
 import fitz  # PyMuPDF
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.periods import ROOT  # noqa: E402
+from src.periods import ROOT
 
 CSS = """
 body { font-family: sans-serif; font-size: 10.5pt; line-height: 1.35; }

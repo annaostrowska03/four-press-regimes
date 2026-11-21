@@ -1,23 +1,16 @@
 """Titles of the linked articles, for the web headlines in review (versions B and C).
 
 Usage: python scripts/fetch_article_titles.py
-For the GDELT and Wayback rows of data/processed/headlines.csv and reserve.csv, opens
-the article (live; else its Wayback capture nearest to the home-page date; Wayback-heavy
-sources get a single worker, the archive answers 429 to parallel clients) and stores
-og_title, title and h1 in the candidate file. Link texts on home pages are often cut
-("... To nie pierwszy tego") or carry counters; the article's own title is complete.
 """
-import sys
+import argparse
 import time
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 import pandas as pd
 import requests
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.articles import original_url, page_titles  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.harvest.articles import original_url, page_titles
+from src.periods import ROOT
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (four-press-regimes research, NLP course, WUT)"}
 FILES = {"gdelt_candidates.csv": "live", "web_candidates.csv": "wayback"}
@@ -77,4 +70,5 @@ def drop_portal_titles(cand: pd.DataFrame, min_repeats: int = 3):
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

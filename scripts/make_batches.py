@@ -1,21 +1,17 @@
 """Make annotation batches (xlsx), the sign-up sheet and the team key.
 
 Usage: python scripts/make_batches.py --allow-review
-Sizes: config/annotation.yaml
-Output: data/batches/do_rozeslania/, data/batches/klucz.xlsx
 """
 import argparse
 import shutil
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.annotation.batches import BatchPlan, annotation_sheet, make_batches  # noqa: E402
-from src.annotation.documents import write_docx, write_txt  # noqa: E402
-from src.annotation.sheet import write_sheet  # noqa: E402
-from src.periods import ROOT, load_config  # noqa: E402
+from src.annotation.batches import BatchPlan, annotation_sheet, make_batches
+from src.annotation.documents import write_docx, write_txt
+from src.annotation.sheet import write_sheet
+from src.periods import ROOT, load_config
 
 KEY_COLUMNS = ["item_id", "text", "period", "newspaper", "date", "source", "license",
                "extraction", "group", "annotators", "id"]

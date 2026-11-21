@@ -1,9 +1,4 @@
-"""Links to news articles on home pages, and the titles of those articles.
-
-A home page link is kept only if it points to an article of the same portal:
-adverts lead to other domains, sections and services have short paths
-("/sport", "/pogoda"), articles have a long slug or a numeric id.
-"""
+"""Links to news articles on home pages, and the titles of those articles."""
 import re
 from urllib.parse import urljoin, urlparse
 

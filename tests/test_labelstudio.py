@@ -1,10 +1,7 @@
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from labelstudio_to_gt import convert  # noqa: E402
+from labelstudio_to_gt import convert
 
 OID = "1cd2b7cc-5523-4421-9814-79952b4b155d"
 

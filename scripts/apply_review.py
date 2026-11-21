@@ -1,18 +1,12 @@
 """Copy review decisions from review sheets back to the candidate files.
 
 Usage: python scripts/apply_review.py [--sheet data/interim/review.xlsx ...]
-choice = A (or YES) -> keep=1; B-H -> that version's text, keep=1; NO -> keep=0.
-corrected_text replaces the text and sets keep=1. Several people can review separate
-copies: pass each file with --sheet.
 """
 import argparse
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.periods import ROOT  # noqa: E402
+from src.periods import ROOT
 
 OTHER = ["B", "C", "D", "E", "F", "G", "H"]  # versions besides A
 YES, NO = {"A", "YES", "Y", "TAK", "T", "1"}, {"NO", "N", "NIE", "0"}

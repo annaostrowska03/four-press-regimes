@@ -1,19 +1,10 @@
 """Review sheet for the selected headlines: one tab per period, suspicious rows first.
 
 Usage: python scripts/make_review_sheet.py [--no-images]
-Input: data/processed/headlines.csv, data/interim/reserve.csv; for the crops also the page
-images (data/raw/images/ from scripts/harvest_images.py, data/raw/wbc_pages/ from
-scripts/fetch_wbc_pages.py); for web rows the article titles (scripts/fetch_article_titles.py).
-Output: data/interim/review.xlsx (not in git).
-
-Each row offers up to four versions of the headline (A-D, see GUIDE); scanned rows also
-show a crop of the page (red box = version A). Pick `choice` = A/B/C/D/NO or type
-`corrected_text`; then run scripts/apply_review.py.
 """
 import argparse
 import json
 import re
-import sys
 import tempfile
 import zipfile
 from pathlib import Path
@@ -25,11 +16,10 @@ from openpyxl.styles import Alignment, Font, PatternFill, Protection
 from openpyxl.worksheet.datavalidation import DataValidation
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.alto import Block, Line, line_headline_candidates, merge_adjacent, page_size, parse_lines  # noqa: E402,E501
-from src.headlines.variants import SCAN_VERSIONS, page_detections, scan_versions  # noqa: E402
-from src.ocr.postcorrect import correct  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.harvest.alto import Block, Line, line_headline_candidates, merge_adjacent, page_size, parse_lines
+from src.headlines.variants import SCAN_VERSIONS, page_detections, scan_versions
+from src.ocr.postcorrect import correct
+from src.periods import ROOT
 
 TABS = {"interwar": "1918-39", "occupation": "1939-45", "prl": "1945-89", "post1989": "1989-now"}
 VERSIONS = list(SCAN_VERSIONS)  # A-H

@@ -1,30 +1,16 @@
 """Results of the class annotation: cleaning, agreement and clickbait rate per period.
 
 Usage: python scripts/annotation_results.py FOLDER --key klucz.csv
-FOLDER holds the returned paczka_XXX*.{xlsx,docx,txt} files (any suffix after the number).
-
-Steps:
-1. read every file; drop exact re-uploads (same batch, same answers) and files with
-   fewer than half of the labels filled;
-2. replace file names by anonymous annotator ids (some names carry initials or names);
-3. agreement: Krippendorff's alpha and Fleiss' kappa, overall and per period;
-4. clickbait rate per period: share of TAK labels and share of headlines with a TAK
-   majority, with 95% bootstrap intervals over headlines; difference between periods.
-
-Output: data/batches_filled/labels_long.csv (not in git: one row per label),
-reports/annotation_results.md, reports/figures/fig9_clickbait_rate.png
 """
 import argparse
 import re
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.annotation.agreement import fleiss_kappa, krippendorff_alpha, read_one, to_binary, to_label  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.annotation.agreement import fleiss_kappa, krippendorff_alpha, read_one, to_binary, to_label
+from src.periods import ROOT
 
 PERIOD_NAMES = {"interwar": "1918-39", "occupation": "1939-45", "prl": "1945-89", "post1989": "1989-now"}
 FILE = re.compile(r"paczka_0*(\d+)", re.IGNORECASE)
@@ -95,6 +81,26 @@ def boot_ci(values: np.ndarray, rng: np.random.Generator) -> tuple[float, float]
 CUES = {"question mark": r"\?", "ellipsis": r"\.\.\.|…", "exclamation mark": r"!"}
 
 
+def three_labels(long: pd.DataFrame, rng, runs: int = 200) -> list[str]:
+    """The design gave every headline 3 labels; several students took the same batch,
+    so most headlines got 7-9. Does the result change if we keep 3 random labels?"""
+    ok = long[(long["nieczytelne"] == 0) & long["clickbait"].notna()]
+    ok = ok[ok.groupby("item_id")["item_id"].transform("size") >= 3]
+    res = []
+    for _ in range(runs):
+        s = ok.assign(r=rng.random(len(ok))).sort_values("r").groupby("item_id").head(3)
+        units = s.groupby("item_id")["clickbait"].apply(list).to_dict()
+        maj = s.groupby("item_id").agg(p=("period", "first"), m=("clickbait", "mean"))
+        rates = (maj["m"] > 0.5).groupby(maj["p"]).mean()
+        res.append({"alpha": krippendorff_alpha(units), "kappa": fleiss_kappa(units), **rates.to_dict()})
+    res = pd.DataFrame(res)
+    cells = ", ".join(f"{PERIOD_NAMES.get(c, c) if c in PERIOD_NAMES else c} {res[c].mean():.3f} "
+                      f"({res[c].quantile(.025):.3f}-{res[c].quantile(.975):.3f})" for c in res.columns)
+    return ["## Exactly three labels per headline", "",
+            f"{ok['item_id'].nunique()} headlines with at least 3 labels, 3 random labels kept, "
+            f"{runs} runs (mean and 2.5-97.5 percentiles): {cells}.", ""]
+
+
 def robustness(long: pd.DataFrame, key: pd.DataFrame) -> list[str]:
     """Does OCR quality explain the labels? And do surface cues match the guide?"""
     from src.ocr.confidence import text_confidence
@@ -132,10 +138,13 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     long.to_csv(out_dir / "labels_long.csv", index=False, encoding="utf-8-sig")
 
+    # report reasons only, never file names (some contain students' initials)
+    dropped = files.loc[files["status"] != "kept", "status"].str.replace(r" of .*", "", regex=True)
     lines = ["# Class annotation: results", "",
              f"Files returned: {len(files)}; kept: {(files['status'] == 'kept').sum()} "
-             f"(annotators); dropped: " + ", ".join(
-                 f"{r.file} ({r.status})" for r in files[files['status'] != 'kept'].itertuples()), "",
+             f"(annotators); dropped: {len(dropped)} "
+             f"({', '.join(f'{n} {s}' for s, n in dropped.value_counts().items()) or 'none'}). "
+             "A duplicate has exactly the same answers as another file of the same batch.", "",
              f"Labels: {long['clickbait'].notna().sum()}; headlines with a label: "
              f"{long.loc[long['clickbait'].notna(), 'item_id'].nunique()} of {len(key)}; "
              f"marked unreadable: {int(long['nieczytelne'].sum())} labels "
@@ -181,6 +190,7 @@ def main():
               f"{', '.join(tak[tak > 0.6].index) or 'none'}.", ""]
 
     lines += robustness(long, key)
+    lines += three_labels(long, rng)
 
     examples = item_table(long)
     examples = examples[examples["n"] >= 3].merge(key[["text", "period"]], left_on="item_id",

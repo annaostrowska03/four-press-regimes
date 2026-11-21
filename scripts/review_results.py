@@ -1,30 +1,15 @@
 """How good was the automatic headline (detection + OCR), judged by the manual review.
 
 Usage: python scripts/review_results.py REVIEW.xlsx
-REVIEW.xlsx is a filled review sheet (make_review_sheet.py): choice = A-H or NO,
-corrected_text = the headline typed by the reviewer.
-
-Per period:
-- not a headline: choice NO and nothing typed (a false detection);
-- A correct: the automatic text was kept as it is;
-- other version: the reviewer picked B-H (the boundaries of the headline were wrong);
-- typed: the reviewer typed the headline (OCR errors or wrong boundaries);
-- for the kept headlines: share identical to the automatic text and the character
-  error of the automatic text against the final one (edit distance / length of the final
-  text, pooled, 95% bootstrap CI). This is an end-to-end error of detection + OCR,
-  not the OCR alone.
-Output: reports/review_results.md
 """
 import argparse
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.ocr.cer import edit_distance, normalize  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.ocr.cer import edit_distance, normalize
+from src.periods import ROOT
 
 VERSIONS = list("BCDEFGH")
 

@@ -1,20 +1,16 @@
 """OCR the headline boxes with the chosen engines and preprocessing.
 
 Usage: python scripts/run_ocr.py --engines alto easyocr [--prep none clean binary] [--boxes ...]
-Output: data/interim/ocr_<engine>_<prep>.csv
 """
 import argparse
-import sys
 import zipfile
-from pathlib import Path
 
 import cv2
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.layout.preprocess import crop, preprocess  # noqa: E402
-from src.ocr.engines import EasyOcrEngine, TesseractEngine, alto_text_in_box  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.layout.preprocess import crop, preprocess
+from src.ocr.engines import EasyOcrEngine, TesseractEngine, alto_text_in_box
+from src.periods import ROOT
 
 PREP = {"none": (), "clean": ("gray", "denoise", "contrast"),
         "binary": ("gray", "denoise", "contrast", "binarize")}

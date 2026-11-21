@@ -1,20 +1,17 @@
 """Headline candidates from the downloaded ALTO files.
 
 Usage: python scripts/extract_alto.py [--pages 0] [--level line]
-Output: data/interim/alto_candidates.csv (existing keep values are preserved)
 """
 import argparse
-import sys
 import zipfile
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.alto import (headline_candidates, line_headline_candidates,  # noqa: E402
+from src.harvest.alto import (headline_candidates, line_headline_candidates,
                               parse_blocks, parse_lines)
-from src.ocr.confidence import text_confidence  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.ocr.confidence import text_confidence
+from src.periods import ROOT
 
 
 def main():

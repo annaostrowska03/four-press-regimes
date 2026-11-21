@@ -1,17 +1,13 @@
 """Download ALTO of public-domain issues on random dates (1918-45).
 
 Usage: python scripts/harvest_alto.py --per-period 95
-Output: data/raw/alto/<object_id>.zip, data/raw/harvest.csv
 """
 import argparse
 import csv
 import random
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.polona import PUBLIC_DOMAIN, download_alto, issues_on_date  # noqa: E402
-from src.periods import ROOT, load_config, random_dates  # noqa: E402
+from src.harvest.polona import PUBLIC_DOMAIN, download_alto, issues_on_date
+from src.periods import ROOT, load_config, random_dates
 
 FIELDS = ["period", "date", "newspaper", "object_id", "title", "license", "bytes"]
 

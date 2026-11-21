@@ -1,25 +1,17 @@
 """Split scanned headline candidates into title and subtitle (by line height).
 
 Usage: python scripts/split_titles.py
-Adds the columns main_title and subtitle to data/interim/alto_candidates.csv and
-data/interim/pdf_candidates.csv. The detector often joins a title with the smaller
-subtitle (deck) below it; web headlines have no subtitle, so the title alone is the
-comparable unit. select_headlines.py uses main_title when it is set.
-For the PDF candidates it also stores size_ratio (line height / page median) and
-rel_width (share of the page width): small and narrow candidates are mostly body text.
 """
+import argparse
 import json
 import statistics
-import sys
 import zipfile
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.alto import Block, Line, line_headline_candidates, merge_adjacent, parse_lines  # noqa: E402
-from src.headlines.variants import lines_in, split_title  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.harvest.alto import Block, Line, line_headline_candidates, merge_adjacent, parse_lines
+from src.headlines.variants import lines_in, split_title
+from src.periods import ROOT
 
 
 def alto():
@@ -70,4 +62,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

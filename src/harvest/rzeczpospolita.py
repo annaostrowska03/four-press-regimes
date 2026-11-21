@@ -1,8 +1,4 @@
-"""Titles from the Korpus Rzeczpospolitej (D. Weiss), 1993 - March 2002.
-
-Research use only, no redistribution, (c) Presspublica. One solid RAR per month,
-unpacked with 7-Zip. There are no page numbers, so titles come from the whole paper.
-"""
+"""Titles from the Korpus Rzeczpospolitej (D. Weiss), 1993 - March 2002."""
 import glob
 import html
 import re

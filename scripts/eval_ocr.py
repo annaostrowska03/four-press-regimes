@@ -3,14 +3,12 @@
 Usage: python scripts/eval_ocr.py data/interim/ocr_*.csv [--gt ...]
 """
 import argparse
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.ocr.cer import bootstrap_ci  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.ocr.cer import bootstrap_ci
+from src.periods import ROOT
 
 
 def main():

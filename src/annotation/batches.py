@@ -1,8 +1,4 @@
-"""Annotation batches: each group of k batches shares the same headlines.
-
-Batches are handed out in order (1, 2, 3, ...). Newspaper and date are hidden;
-the key file maps the ids back.
-"""
+"""Annotation batches: each group of k batches shares the same headlines."""
 import math
 import random
 from dataclasses import dataclass

@@ -1,19 +1,17 @@
 """Merge reviewed candidates (keep=1) and hand-entered headlines.
 
 Usage: python scripts/build_headlines.py
-Output: data/processed/headlines.csv
 """
+import argparse
 import datetime as dt
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.headlines.clean import clean  # noqa: E402
-from src.headlines.normalize import normalize_text  # noqa: E402
-from src.ocr.confidence import text_confidence  # noqa: E402
-from src.periods import ROOT, period_of  # noqa: E402
+from src.headlines.clean import clean
+from src.headlines.normalize import normalize_text
+from src.ocr.confidence import text_confidence
+from src.periods import ROOT, period_of
 
 COLUMNS = ["period", "newspaper", "date", "text", "source", "license", "extraction"]
 
@@ -75,4 +73,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

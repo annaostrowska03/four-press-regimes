@@ -4,13 +4,11 @@ Usage: python scripts/eval_normalization.py [--ocr data/interim/ocr_alto_none.cs
 """
 import argparse
 import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.headlines.normalize import evaluate  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.headlines.normalize import evaluate
+from src.periods import ROOT
 
 
 def main():

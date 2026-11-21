@@ -3,15 +3,12 @@
 Usage:  python scripts/agreement.py data/batches_filled/ [--key data/batches/klucz.csv]
 """
 import argparse
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import pandas as pd  # noqa: E402
+import pandas as pd
 
-from src.annotation.agreement import (alpha_per_label, kappa_per_label,  # noqa: E402
+from src.annotation.agreement import (alpha_per_label, kappa_per_label,
                                       missing_labels, read_sheets)
-from src.periods import load_config  # noqa: E402
+from src.periods import load_config
 
 
 def main():

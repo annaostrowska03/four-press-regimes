@@ -1,19 +1,15 @@
 """Run a headline detector on the page images.
 
 Usage: python scripts/detect_headlines.py --method alto [--level line] [--viz]
-       python scripts/detect_headlines.py --method yolo --weights model.pt
-Output: data/interim/detections_<name>.csv
 """
 import argparse
-import sys
 import zipfile
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.layout.detect import YoloDetector, alto_boxes  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.layout.detect import YoloDetector, alto_boxes
+from src.periods import ROOT
 
 
 def draw(image_path: Path, boxes, dest: Path):

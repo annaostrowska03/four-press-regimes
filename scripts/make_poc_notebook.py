@@ -1,10 +1,8 @@
 """Build and run notebooks/poc_demo.ipynb (the proof of concept shown in the mid-term video).
 
 Usage: python scripts/make_poc_notebook.py
-Needs local data: data/raw/alto/ (public domain) and, for the corpus cells,
-data/processed/headlines.csv.
 """
-import sys
+import argparse
 from pathlib import Path
 
 import nbformat
@@ -26,7 +24,6 @@ From a random date to an annotation sheet, on real data:
     ("code", """import sys, zipfile
 from pathlib import Path
 ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(ROOT))
 import pandas as pd
 from IPython.display import Image, display
 pd.set_option("display.max_colwidth", 90)"""),
@@ -105,4 +102,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

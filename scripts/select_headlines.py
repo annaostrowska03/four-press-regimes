@@ -1,52 +1,42 @@
 """Pick about N headlines per period from all candidate files.
 
 Usage: python scripts/select_headlines.py --per-period 500
-keep=1 is always used, keep=0 never; unreviewed rows are used if auto_ok() passes.
-Output: data/processed/headlines.csv
 """
 import argparse
 import random
 import re
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.alto import is_boilerplate  # noqa: E402
-from src.harvest.gdelt import SPONSORED, clean_link_text  # noqa: E402
-from src.headlines.clean import NAME_LIKE, SENSITIVE, clean  # noqa: E402
-from src.headlines.normalize import normalize_text  # noqa: E402
-from src.ocr.confidence import text_confidence  # noqa: E402
-from src.ocr.postcorrect import correct  # noqa: E402
-from src.periods import ROOT, period_of  # noqa: E402
+from src.harvest.alto import is_boilerplate
+from src.harvest.gdelt import SPONSORED, clean_link_text
+from src.headlines.clean import NAME_LIKE, SENSITIVE, clean
+from src.headlines.normalize import normalize_text
+from src.ocr.confidence import text_confidence
+from src.ocr.postcorrect import correct
+from src.periods import ROOT, period_of
 
 MIN_CONF = 0.85
+# Filters below were added after looking at samples of rejected candidates:
+# slogans and notices in big type, mastheads, page refs, agency tags (= article text),
+# author names that the Rzeczpospolita corpus stores as titles.
 MIN_PDF_RATIO, MIN_PDF_WIDTH = 2.0, 0.22  # see scripts/split_titles.py
 ODD_CHARS = re.compile(r"[\^\[\]{}|\\<>@#~_*]")  # OCR noise in a headline
 MASTHEADS = re.compile(r"robotnik|abc|dobry wiecz|wieczór|kurjer|kurier|głos wielkopolski|"
                        r"nowiny codzienne|ilustrowane pismo|partia socjalistyczna$|centralny organ",
                        re.IGNORECASE)
-# Slogans, appeals and editorial notices set in large type, not article headlines.
 NOT_HEADLINE = re.compile(r"^\W*(I\s+)?([nm]iech żyje|precz z|popierajcie|pamiętajcie|towarzysze i towarzyszki|"
                           r"robotnicy!|proletarjusze|od redakcji|od wydawnictwa|od administracji|"
                           r"numer pojedynczy|prenumerata|dokończenie|ciąg dalszy)", re.IGNORECASE)
-# Masthead and imprint text anywhere in the candidate.
 FURNITURE = re.compile(r"redakcja i administracja|numer pojedynczy|opłata pocztowa|cena numeru|"
                        r"proletar[ij]usze wszystkich|konto czekowe|kasa oszczędności|"
-                       # notices: meetings, page references, new prints
                        r"\bo godz\.|\bw lokalu\b|wstęp wolny|wyszł[aoy] z druku|czytelnicy!|"
                        r"jutro \d+ stron|na stronie \d|zwołane na dzień|konkurs filmowy|"
                        r"^wyd\. [a-d]\b|\bnr \d+ \(\d+\)", re.IGNORECASE)
-# Agency or correspondent tags inside the text: the candidate is the start of an article.
 BODY_TAG = re.compile(r"\((PAP|AP|API|Tel\. ?wł\.?|obsł\. ?wł\.?|Rps\.?|AW)\)", re.IGNORECASE)
-# Page references before a teaser: "Str. 4 ...", "Dziś patrz str. 8: ...", OCR "Sir. 3:".
 PAGE_PREFIX = re.compile(r"^\W*(dziś\s+patrz\s+)?(str|sir|s1r)\.?\s*\d+\s*[:.]?\s+", re.IGNORECASE)
-# Short all-caps label with a number: masthead or issue furniture ("WIECZÓR! 10").
 CAPS_NUMBER = re.compile(r"^[^a-ząćęłńóśźż]*\d[^a-ząćęłńóśźż]*$")
-# Price and issue furniture glued before a PRL headline ("Wytl. A O Cena 1 zł Wysoka ...").
 PRICE_PREFIX = re.compile(r"^.{0,30}?\bCena\s+\d+\s*(zł|gr)\.?\s+", re.IGNORECASE)
-# Rzeczpospolita corpus: some "titles" are author names; "Banki, ubezpieczenia" is a section.
 FIRST_NAMES = set("""adam agata agnieszka aleksander aleksandra andrzej anna barbara bartosz beata
 bogdan bogusław cezary czesław dariusz dorota edward elżbieta ewa grażyna grzegorz halina henryk
 irena jacek jadwiga jakub jan janina janusz jarosław jerzy joanna józef juliusz kamil karol

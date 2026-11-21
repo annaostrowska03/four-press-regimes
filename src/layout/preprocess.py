@@ -1,7 +1,4 @@
-"""Image preprocessing before layout detection and OCR (Phase 1 pipeline, step 1).
-
-Each step is optional so that OCR can be compared with and without it.
-"""
+"""Image preprocessing before layout detection and OCR (Phase 1 pipeline, step 1)."""
 import cv2
 import numpy as np
 

@@ -1,19 +1,15 @@
 """Headline candidates from the Rzeczpospolita corpus on random days.
 
 Usage: python scripts/harvest_rzeczpospolita.py --months 30 --days 2 --per-day 5
-Output: data/interim/rz_candidates.csv (not in git)
 """
 import argparse
 import random
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.rzeczpospolita import keep_title, month_articles, months  # noqa: E402
-from src.ocr.confidence import text_confidence  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.harvest.rzeczpospolita import keep_title, month_articles, months
+from src.ocr.confidence import text_confidence
+from src.periods import ROOT
 
 ZIP = ROOT / "data/raw/rzeczpospolita/rzeczpospolita.zip"
 

@@ -1,7 +1,6 @@
 """PRL headline candidates from Głos Wielkopolski (WBC) on random dates.
 
 Usage: python scripts/harvest_wbc.py --per-period 95
-Only the text lines of the front page are kept (data/raw/wbc/); the PDF is deleted.
 """
 import argparse
 import csv
@@ -17,11 +16,10 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.alto import line_headline_candidates, merge_adjacent  # noqa: E402
-from src.harvest.wbc import download, find_issue, pdf_lines, pdf_url, record  # noqa: E402
-from src.ocr.confidence import text_confidence  # noqa: E402
-from src.periods import ROOT, load_config, random_dates  # noqa: E402
+from src.harvest.alto import line_headline_candidates, merge_adjacent
+from src.harvest.wbc import download, find_issue, pdf_lines, pdf_url, record
+from src.ocr.confidence import text_confidence
+from src.periods import ROOT, load_config, random_dates
 
 FIELDS = ["period", "date", "newspaper", "edition", "title", "rights", "pdf"]
 OPEN_RIGHTS = ("dozwolonego użytku", "bez ograniczeń", "domena publiczna", "public domain")

@@ -1,7 +1,4 @@
-"""Głos Wielkopolski in the Wielkopolska Digital Library (dLibra): search, OAI record, PDF text.
-
-Rights: "dla wszystkich w zakresie dozwolonego użytku".
-"""
+"""Głos Wielkopolski in the Wielkopolska Digital Library (dLibra): search, OAI record, PDF text."""
 import html
 import re
 import time

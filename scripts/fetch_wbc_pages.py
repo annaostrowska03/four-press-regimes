@@ -1,20 +1,15 @@
 """Front-page images of the WBC (PRL) issues used in review, for the review sheet only.
 
 Usage: python scripts/fetch_wbc_pages.py
-Downloads each needed PDF to a temporary file, renders page 1 at ZOOM x the PDF
-point size to data/raw/wbc_pages/<edition>.jpg (local only, not in git) and
-deletes the PDF. Coordinates in data/raw/wbc/<edition>.json are in PDF points,
-so a box (x, y, w, h) is (x, y, w, h) * ZOOM on the image.
 """
-import sys
+import argparse
 import tempfile
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.wbc import download  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.harvest.wbc import download
+from src.periods import ROOT
 
 ZOOM = 1.5
 
@@ -50,4 +45,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

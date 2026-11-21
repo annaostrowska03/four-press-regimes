@@ -1,7 +1,4 @@
-"""Links of news home pages from the GDELT Global Frontpage Graph (hourly, since 2018).
-
-File columns: DATE, FromFrontPageURL, LinkID, LinkPerc, ToLinkURL, LinkText.
-"""
+"""Links of news home pages from the GDELT Global Frontpage Graph (hourly, since 2018)."""
 import gzip
 import re
 

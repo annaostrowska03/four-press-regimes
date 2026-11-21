@@ -1,22 +1,16 @@
 """Post-1989 headline candidates from national news home pages (GDELT, 2018-now).
 
 Usage: python scripts/harvest_gdelt.py --hours 12 [--refresh]
-Only links to articles of the same portal are kept (no adverts, sections, services).
---refresh: harvest the dates in data/raw/gdelt_harvest.csv again (new candidate file).
-Output: data/interim/gdelt_candidates.csv (with the article url)
 """
 import argparse
 import datetime as dt
 import random
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.harvest.gdelt import headlines_by_site, stream_links  # noqa: E402
-from src.ocr.confidence import text_confidence  # noqa: E402
-from src.periods import ROOT, load_config  # noqa: E402
+from src.harvest.gdelt import headlines_by_site, stream_links
+from src.ocr.confidence import text_confidence
+from src.periods import ROOT, load_config
 
 START = dt.date(2018, 3, 5)  # GFG coverage starts in March 2018
 

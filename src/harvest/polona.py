@@ -1,7 +1,4 @@
-"""Client for the Polona search API (polona.pl/api/search-service).
-
-The old API used by pypolona (/api/entities/) no longer works.
-"""
+"""Client for the Polona search API (polona.pl/api/search-service)."""
 import time
 
 import requests

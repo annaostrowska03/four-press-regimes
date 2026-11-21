@@ -1,8 +1,5 @@
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from make_review_sheet import reasons  # noqa: E402
+from make_review_sheet import reasons
 
 
 def test_cut_headlines_are_flagged():
@@ -11,12 +8,11 @@ def test_cut_headlines_are_flagged():
     assert "cut?" not in reasons("Spotkanie w Kraków", 1.0, False)
     assert reasons("Dalsze aresztowania na Śląsku", 1.0, False) == ""
 
+from PIL import Image
 
-from PIL import Image  # noqa: E402
-
-from make_review_sheet import crop  # noqa: E402
-from src.harvest.alto import Block, Line  # noqa: E402
-from src.headlines.variants import best_match, lines_in, page_detections, scan_versions, split_title  # noqa: E402
+from make_review_sheet import crop
+from src.harvest.alto import Block, Line
+from src.headlines.variants import best_match, lines_in, page_detections, scan_versions, split_title
 
 
 def _lines():
