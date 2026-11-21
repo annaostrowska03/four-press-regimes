@@ -1,9 +1,9 @@
 # Instrukcja anotacji: czy nagłówek jest clickbaitem?
 
-*Wersja 1.0 (14.11.2026). Projekt NLP, temat 1: nagłówki prasy polskiej 1918–dziś.*
+*Wersja 1.1 (18.11.2026). Projekt NLP, temat 1: nagłówki prasy polskiej 1918–dziś.*
 
 ## Zadanie w skrócie
-Dostajesz paczkę ze **100 nagłówkami** polskich gazet i portali informacyjnych z lat 1918–2025. Przy **każdym** nagłówku wybierz w kolumnie `clickbait` **TAK** albo **NIE**. **Uzasadnienie nie jest potrzebne.** Nie zostawiaj pustych pól. Praca zajmuje ok. 1–1,5 godziny (mniej niż minuta na nagłówek).
+Dostajesz paczkę ze **100 nagłówkami** polskich gazet i portali informacyjnych z lat 1918–2025. Przy **każdym** nagłówku wybierz w kolumnie `clickbait` **TAK** albo **NIE**. **Uzasadnienie nie jest potrzebne.** Nie zostawiaj pustych pól (wyjątek: nagłówki nieczytelne, patrz niżej). Praca zajmuje nie więcej niż godzinę (mniej niż minuta na nagłówek).
 
 Paczka jest w trzech formatach o tej samej treści; wybierz jeden i oddaj tylko ten plik:
 
@@ -77,18 +77,19 @@ Słowa silnie wartościujące lub budzące emocje ponad potrzebę informacji: �
 1. **Oceniaj sam nagłówek**, bez szukania artykułu i bez wiedzy, z jakiej jest gazety.
 2. **Jeden chwyt wystarczy na TAK.** Większość nagłówków to NIE i to jest w porządku.
 3. **Wątpliwość:** zdecyduj TAK albo NIE według najlepszej oceny. Nie pomijaj nagłówka.
-4. **Nieczytelny tekst:** część nagłówków pochodzi z automatycznego odczytu starych skanów (OCR). Jeśli błędy uniemożliwiają ocenę, wpisz `1` w kolumnie `nieczytelne` i wybierz NIE. Drobne literówki („Enropa”) i dawna pisownia („Kurjer”) nie są powodem do zaznaczenia.
+4. **Nieczytelny tekst:** część nagłówków pochodzi z automatycznego odczytu starych skanów (OCR). Jeśli błędy uniemożliwiają ocenę, wpisz `1` w kolumnie `nieczytelne`; pole `clickbait` możesz wtedy zostawić puste. Drobne literówki („Enropa”) i dawna pisownia („Kurjer”) nie są powodem do zaznaczenia.
 5. **Nie poprawiaj tekstu** nagłówków ani numerów `id`.
 6. Ten sam nagłówek oceniają trzy osoby, niezależnie. Nie konsultuj ocen z innymi.
 
 ## Kolejność pracy
 1. Przeczytaj tę instrukcję (5 min).
-2. W pliku `zapisy.xlsx` wpisz X przy pierwszym wolnym numerze paczki (bez imienia: anotacja jest anonimowa), otwórz swoją paczkę w wybranym formacie, wpisz TAK/NIE w polu zgody (Excel: żółta komórka w zakładce „Instrukcja”; Word: pierwsza tabela; txt: linia „ZGODA”) i idź po kolei od góry.
-3. Pod koniec sprawdź, czy przy każdym wierszu jest TAK albo NIE (pusta komórka = brak oceny).
-4. Zapisz plik bez zmiany nazwy i oddaj go wskazanym kanałem.
+2. Pobierz swoją paczkę: Teams → Shared → clickbait_annotations → do_rozeslania → `paczka_XXX`, gdzie XXX to numer paczki, przy którym zapisałeś(-aś) się na papierowej liście na zajęciach (nieobecni dostają numer od nas prywatnie). Wystarczy jeden format.
+3. Każdą paczkę dostają trzy osoby, ale każda pracuje **sama**: pobiera plik, wypełnia go i oddaje osobno.
+4. Idź po kolei od góry. Pod koniec sprawdź, czy przy każdym wierszu jest TAK albo NIE (pusta komórka = brak oceny).
+5. Dopisz coś na **końcu** nazwy pliku, np. `paczka_024_a.xlsx` (nie zmieniaj początku `paczka_` ani numeru, nie wpisuj imienia), i wgraj go do Teams → Shared → clickbait_annotations → finished_annotations.
 
-## Zgoda i zadanie alternatywne *(do potwierdzenia z prowadzącą)*
-Twoje anotacje zostaną użyte w projekcie zespołu (analiza, raport) i mogą zostać opublikowane razem z korpusem **wyłącznie anonimowo**: nie zbieramy imion, paczka ma tylko numer. Udział jest dobrowolny. Jeśli nie zgadzasz się na wykorzystanie swoich anotacji, możesz wykonać **zadanie alternatywne** ustalone z prowadzącą, bez wpływu na ocenę. Sposób potwierdzenia zgody (np. krótki osobny formularz) ustalamy z prowadzącą.
+## Uwagi
+Anotacja jest **anonimowa**: nie zbieramy imion, plik ma tylko numer paczki. Jeśli w pliku jest pole zgody (ZGODA), możesz je pominąć.
 
 Niektóre nagłówki z lat 1939–1945 pochodzą z prasy okupacyjnej (propaganda niemiecka w języku polskim). Pokazujemy je wyłącznie w celach badawczych.
 
