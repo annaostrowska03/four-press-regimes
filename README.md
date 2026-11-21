@@ -1,73 +1,99 @@
 # four-press-regimes
 
-Front-page headlines of the Polish press, 1918–today. NLP course project, Warsaw University of Technology 2026/27, topic 1.
-Majstrak, Opała, Ostrowska.
+Is clickbait a product of the market for readers? We compare front-page headlines of the Polish
+press across four regimes: the interwar market (1918–39), German occupation (1939–45),
+PRL censorship (1945–89) and the market again after 1989, today mostly news portals.
 
-Periods: 1918–39, 1939–45, 1945–89, 1989–today (`config/periods.yaml`).
+NLP course project, Warsaw University of Technology, 2026/27, topic 1.
+Gabriela Majstrak, Jan Opała, Anna Ostrowska.
 
 ## Setup
 
 ```
 pip install -r requirements.txt
+pip install -e .        # makes `src` importable from scripts and tests
 pytest
 ```
 
-Collecting headlines (candidates go to `data/interim/*_candidates.csv`):
+All scripts are run from the repository root. Sizes and seeds are in `config/`.
+
+## Pipeline
+
+**1. Collect candidate headlines** (`data/interim/*_candidates.csv`)
 
 ```
-python scripts/harvest_alto.py --per-period 95      # 1918–45: Polona, public domain
+python scripts/harvest_alto.py --per-period 95      # 1918–45: Polona, public domain, library OCR (ALTO)
 python scripts/extract_alto.py
-python scripts/harvest_wbc.py --per-period 95       # PRL: Głos Wielkopolski (WBC)
-python scripts/harvest_rzeczpospolita.py            # 1993–2002: Rzeczpospolita corpus
-python scripts/harvest_web.py                       # ~1998–2017: news home pages (Wayback)
-python scripts/harvest_gdelt.py --hours 12          # 2018–today: news home pages (GDELT)
-python scripts/select_headlines.py --per-period 500 # -> data/processed/headlines.csv (+ reserve)
+python scripts/harvest_wbc.py --per-period 95       # PRL: Głos Wielkopolski, WBC (PDF text layer)
+python scripts/harvest_rzeczpospolita.py            # 1993–2002: Rzeczpospolita corpus (titles)
+python scripts/harvest_web.py --refresh             # news home pages from the Wayback Machine
+python scripts/harvest_gdelt.py --refresh           # 2018–: home-page links from GDELT
+python scripts/fetch_article_titles.py              # full titles of linked articles
+python scripts/split_titles.py                      # title vs subtitle on the scans
+python scripts/select_headlines.py --reserve 150    # 500 per period -> data/processed/headlines.csv
 ```
 
-Manual review of the selected headlines (`keep`):
+A headline on a scan is a run of lines at least 1.6x taller than the page's median line; the
+title is the part at least 0.8x the tallest line. On portals only links to articles of the same
+site count. `select_headlines.py` also fixes typical OCR errors with a word list (`src/ocr/postcorrect.py`)
+and drops page furniture, slogans, notices and private persons.
+
+**2. Manual review**
 
 ```
-python scripts/make_review_sheet.py                 # -> data/interim/review.xlsx, column keep = YES/NO
-python scripts/apply_review.py --sheet review_*.xlsx
-python scripts/select_headlines.py                  # rejected rows are replaced from the reserve
+python scripts/fetch_wbc_pages.py                   # page images for the crops (PRL)
+python scripts/harvest_images.py                    # page images for the crops (1918–45)
+python scripts/make_review_sheet.py                 # -> data/interim/review.xlsx
+python scripts/apply_review.py --sheet review.xlsx  # then run select_headlines.py again
+python scripts/review_results.py review.xlsx        # -> reports/review_results.md
 ```
 
-Figures and the proof-of-concept notebook:
+Each row of the review sheet shows a crop of the page and up to eight versions of the headline.
+`choice` is A–H (use that version) or NO (not a headline); `corrected_text` overrides both.
+
+**3. Annotation**
 
 ```
-python scripts/make_figures.py                      # -> reports/figures/
-python scripts/make_poc_notebook.py                 # -> notebooks/poc_demo.ipynb (executed)
+python scripts/make_guide_pdf.py                    # annotation/manual_pl.md -> instrukcja.pdf
+python scripts/make_batches.py --allow-review       # batches for the class (xlsx, docx, txt)
+python scripts/make_team_batch.py --class-key klucz.csv   # batch for the team (periods after 1945)
+python scripts/annotation_results.py <returned files> --key klucz.csv   # -> reports/annotation_results.md
 ```
 
-Headline detection, OCR and spelling normalization (1918–45, public-domain scans):
+Scheme: `annotation/README.md`.
+
+**4. Measuring the pipeline**
 
 ```
-python scripts/harvest_images.py                     # front-page images -> data/raw/images/
-python scripts/detect_headlines.py --method alto --level line --viz
-python scripts/labelstudio_to_gt.py export.json      # hand-drawn boxes -> data/gt/headline_boxes.csv
-python scripts/eval_detection.py data/interim/detections_*.csv
-python scripts/run_ocr.py --engines alto easyocr     # OCR of the ground-truth boxes
-python scripts/eval_ocr.py data/interim/ocr_*.csv    # CER/WER per period
-python scripts/eval_normalization.py                 # needs a text_modern column
+python scripts/make_labelstudio_tasks.py            # 30 pages for hand-drawn boxes (Label Studio)
+python scripts/labelstudio_to_gt.py export.json
+python scripts/eval_detection.py data/labelstudio/detections_line.csv   # precision / recall per period
+python scripts/run_ocr.py --engines alto easyocr && python scripts/eval_ocr.py data/interim/ocr_*.csv
 ```
 
-Annotation batches and agreement:
+Figures and the proof-of-concept notebook: `scripts/make_figures.py`, `scripts/make_poc_notebook.py`.
 
-```
-python scripts/make_guide_pdf.py                 # annotation/manual_pl.md -> instrukcja.pdf
-python scripts/make_batches.py --allow-review    # 60 batches x 100 (xlsx, docx, txt) -> data/batches/do_rozeslania/
-#   (--allow-review: personal data is already filtered by select_headlines.py)
-python scripts/agreement.py <folder with filled sheets> --key data/batches/klucz.csv
-```
+## Results so far
 
-The annotator guide is in Polish (`annotation/manual_pl.md`, PDF `annotation/instrukcja.pdf`) because the annotators are Polish students; `annotation/manual_en.md` is the English version.
+- Class annotation (18.11.2026): 57 annotators, 1000 headlines from 1918–45. Agreement α 0.29,
+  κ 0.30. Headlines judged clickbait by the majority: 29.8% in 1918–39, 23.1% in 1939–45
+  (difference +6.7 pp, 95% CI +0.9 to +12.4). Details: `reports/annotation_results.md`.
+- Manual review of 2,392 automatic headlines: about 90% were real headlines; the automatic text
+  differed from the final one by 29% of characters in 1918–39 and 14–18% in the other periods.
+  Details: `reports/review_results.md`.
 
-## Data
+## Data and licences
 
-- Polona: the old API (`/api/entities/`, used by pypolona) no longer works; we use `/api/search-service/`.
-- After 1939 only headline text is kept, never scans. Scans and ALTO stay local in `data/raw/` (not in git).
-- Source checks and known gaps: `config/sources.yaml`.
-- The Rzeczpospolita corpus (D. Weiss, (c) Presspublica) may be used for research only and must not be redistributed:
-  its titles never go to git (`data/interim/rz_candidates.csv`, `data/processed/headlines.csv`, `data/batches/`).
-- Post-1989: gap 1989–92; 1993–2002 are titles from the whole paper (no page numbers); from ~1998 news home pages.
-- Texts published in this repository: public-domain headlines (1918–45) only. Later periods are kept as ids, dates and links.
+- Only public-domain headlines (1918–45) are in this repository. Later periods are kept as ids,
+  dates and links; their texts stay local (`.gitignore`).
+- WBC (PRL) is available within fair use. The Rzeczpospolita corpus (D. Weiss, (c) Presspublica)
+  is for research only and must not be redistributed.
+- Gaps: nothing for 1985–92; the PRL is one regional daily; after 1989 we compare home pages,
+  not printed front pages. Source notes: `config/sources.yaml`.
+- Polona's old API (`/api/entities/`, used by pypolona) no longer works; we use `/api/search-service/`.
+
+## Use of AI tools
+
+We used Claude (Anthropic) through Claude Code as a coding assistant for much of the pipeline
+and the tests, and for drafts of the annotation guide. Design decisions, the manual review, the
+checks of the outputs and the annotation are ours.
