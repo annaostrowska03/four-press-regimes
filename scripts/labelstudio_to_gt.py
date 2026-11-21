@@ -1,21 +1,17 @@
 """Convert a Label Studio JSON export of headline boxes to data/gt/headline_boxes.csv.
 
 Usage: python scripts/labelstudio_to_gt.py export.json
-Label Studio project: "Object Detection with Bounding Boxes", label "Headline",
-optional TextArea "text"; image names must stay <object_id>_p<page>.jpg.
 """
 import argparse
 import json
 import re
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.periods import ROOT  # noqa: E402
+from src.periods import ROOT
 
-NAME = re.compile(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})_p(\d+)\.jpe?g")
+# Polona: <object_id>_p<page>.jpg; WBC (PRL): wbc<edition>_p<page>.jpg
+NAME = re.compile(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|wbc\d+)_p(\d+)\.jpe?g")
 
 
 def convert(tasks: list[dict]) -> pd.DataFrame:

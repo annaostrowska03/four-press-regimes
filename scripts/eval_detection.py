@@ -1,17 +1,15 @@
 """Precision/recall of headline detection per period.
 
-Usage: python scripts/eval_detection.py data/interim/detections_*.csv [--gt ...]
+Usage: python scripts/eval_detection.py data/labelstudio/detections_line.csv [--gt ...]
 """
 import argparse
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.layout.detect import Box  # noqa: E402
-from src.layout.evaluate import evaluate_pages  # noqa: E402
-from src.periods import ROOT  # noqa: E402
+from src.layout.detect import Box
+from src.layout.evaluate import evaluate_pages
+from src.periods import ROOT
 
 
 def boxes(df: pd.DataFrame) -> dict:
@@ -38,7 +36,8 @@ def main():
         name = Path(path).stem.removeprefix("detections_")
         by_period = {}
         for key, g in gold.items():
-            by_period.setdefault(period.get(key[0], "unknown"), []).append((pred.get(key, []), g))
+            per = "prl" if str(key[0]).startswith("wbc") else period.get(key[0], "unknown")
+            by_period.setdefault(per, []).append((pred.get(key, []), g))
         by_period["all"] = [pg for v in list(by_period.values()) for pg in v]
         for per, pages in by_period.items():
             res = evaluate_pages(pages, iou_threshold=args.iou, cover=args.cover)
