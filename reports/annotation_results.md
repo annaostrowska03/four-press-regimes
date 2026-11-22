@@ -1,6 +1,6 @@
 # Class annotation: results
 
-Files returned: 61; kept: 57 (annotators); dropped: paczka_004_.xlsx (duplicate of paczka_004.xlsx), paczka_018.txt (duplicate of paczka_018 Kopiuj.txt), paczka_018_PJ.txt (duplicate of paczka_018 Kopiuj.txt), paczka_023_1.xlsx (duplicate of paczka_023.xlsx)
+Files returned: 61; kept: 57 (annotators); dropped: 4 (4 duplicate). A duplicate has exactly the same answers as another file of the same batch.
 
 Labels: 5628; headlines with a label: 1000 of 1000; marked unreadable: 84 labels (1.5%).
 
@@ -36,6 +36,10 @@ Text confidence (share of known words x share of normal characters) per period: 
 | question mark | 17 | 75% | 31% |
 | ellipsis | 14 | 81% | 31% |
 | exclamation mark | 12 | 64% | 31% |
+
+## Exactly three labels per headline
+
+793 headlines with at least 3 labels, 3 random labels kept, 200 runs (mean and 2.5-97.5 percentiles): alpha 0.262 (0.218-0.298), kappa 0.262 (0.217-0.298), 1918-39 0.293 (0.266-0.316), 1939-45 0.233 (0.209-0.251).
 
 ## Examples (all annotators agree)
 
