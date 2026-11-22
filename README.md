@@ -5,7 +5,7 @@ press across four regimes: the interwar market (1918–39), German occupation (1
 PRL censorship (1945–89) and the market again after 1989, today mostly news portals.
 
 NLP course project, Warsaw University of Technology, 2026/27, topic 1.
-Gabriela Majstrak, Jan Opała, Anna Ostrowska.
+Gabriela Majstrak, Jan Opala, Anna Ostrowska.
 
 ## Setup
 
