@@ -41,6 +41,13 @@ def test_txt_round_trip(tmp_path):
     assert list(df.clickbait) == ["TAK", "NIE", None]
 
 
+def test_txt_consent_typed_in_brackets(tmp_path):
+    path = tmp_path / "paczka_002.txt"
+    write_txt(path, 2, BATCH)
+    path.write_text(path.read_text(encoding="utf-8").replace("TAK/NIE): ", "TAK): "), encoding="utf-8")
+    assert read_txt(path)[1] == "TAK"
+
+
 def test_read_sheets_mixed_formats_prefers_filled(tmp_path):
     write_txt(tmp_path / "paczka_001.txt", 1, BATCH)     # empty copy
     path = tmp_path / "paczka_001.docx"
@@ -52,6 +59,25 @@ def test_read_sheets_mixed_formats_prefers_filled(tmp_path):
     doc.save(path)
     write_txt(tmp_path / "paczka_002.txt", 2, BATCH)
     long = read_sheets(tmp_path)
-    one = long[long.annotator == "001"]
+    one = long[long.annotator == "001a"]
     assert len(one) == 3 and set(one.clickbait) == {"NIE"}
-    assert set(long.annotator) == {"001", "002"}
+    assert set(long.annotator) == {"001a", "002a"}
+
+
+def test_read_sheets_same_batch_several_people(tmp_path):
+    from docx import Document
+
+    def filled(name, answers):
+        path = tmp_path / name
+        write_docx(path, 1, BATCH)
+        doc = Document(path)
+        for i, a in enumerate(answers, 1):
+            doc.tables[1].cell(i, 2).text = a
+        doc.save(path)
+
+    filled("paczka_001.docx", ["TAK", "NIE", "NIE"])
+    filled("paczka_001_Jan_Kowalski.docx", ["NIE", "NIE", "NIE"])   # another person
+    filled("paczka_001_kopia.docx", ["TAK", "NIE", "NIE"])          # the first one sent twice
+    long = read_sheets(tmp_path)
+    assert sorted(long.annotator.unique()) == ["001a", "001b"]
+    assert set(long.batch) == {1}

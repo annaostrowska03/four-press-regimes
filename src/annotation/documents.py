@@ -94,6 +94,8 @@ def read_txt(path) -> tuple[pd.DataFrame, str | None]:
             continue
         if m := CONSENT.match(line):
             consent = m.group(1).strip() or None
+            if consent is None and (m := re.search(r";\s*(TAK|NIE)\)\s*:", line, re.IGNORECASE)):
+                consent = m.group(1).upper()      # answer typed over "TAK/NIE" in the brackets
         elif m := ITEM.match(line):
             cur = {"item_id": m.group(1), "headline": m.group(2), "clickbait": None, "nieczytelne": None}
             rows.append(cur)

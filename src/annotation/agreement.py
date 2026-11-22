@@ -1,4 +1,5 @@
 """Krippendorff's alpha (nominal) for filled annotation sheets."""
+import re
 from collections import Counter
 from itertools import permutations
 from pathlib import Path
@@ -62,32 +63,55 @@ def read_one(path: Path) -> tuple[pd.DataFrame, object]:
         return read_docx(path)
     if path.suffix == ".txt":
         return read_txt(path)
-    df = pd.read_excel(path, sheet_name=SHEET_NAME)
     wb = load_workbook(path, read_only=True)
-    consent = wb["Instrukcja"][CONSENT_CELL].value
+    consent = wb["Instrukcja"][CONSENT_CELL].value if "Instrukcja" in wb.sheetnames else None
+    # Some come back re-saved by other apps: the sheet renamed or a title row above the header
+    sheet, header = SHEET_NAME, 0
+    if SHEET_NAME not in wb.sheetnames:
+        sheet = None
+        for ws in wb.worksheets:
+            for i, row in enumerate(ws.iter_rows(max_row=5, values_only=True)):
+                if row and row[0] in ("id", "item_id"):
+                    sheet, header = ws.title, i
+                    break
+            if sheet:
+                break
     wb.close()
-    return df, consent
+    if sheet is None:
+        raise ValueError(f"{path.name}: no sheet with an 'id' column")
+    return pd.read_excel(path, sheet_name=sheet, header=header), consent
 
 
 def read_sheets(folder: str | Path, label: str = "clickbait") -> pd.DataFrame:
-    """Long table (annotator, item_id, label columns, consent) from returned batches.
+    """Long table (annotator, batch, item_id, label columns, consent, file) from returned batches.
 
-    Batches may come back as .xlsx, .docx or .txt. If one batch number was returned in
-    several formats, the file with the most filled labels is used.
+    Batches may come back as .xlsx, .docx or .txt, and one batch number may be filled by
+    several people, so every file is its own annotator, named by batch number and a letter
+    (001a, 001b, ...; never the file name, which may contain a name). A file whose labels
+    another file of the same batch already has (an empty copy, the same sheet sent twice)
+    is dropped.
     """
-    best = {}
+    files = []
     for path in sorted([*Path(folder).glob("batch_*.*"), *Path(folder).glob("paczka_*.*")]):
         if path.suffix not in {".csv", ".xlsx", ".docx", ".txt"}:
             continue
         df, consent = read_one(path)
         df = df.rename(columns={"id": "item_id", "naglowek": "headline"})
-        annotator = path.stem.split("_", 1)[1]
-        filled = df[label].map(to_label).notna().sum() if label in df else 0
-        if annotator not in best or filled > best[annotator][0]:
-            best[annotator] = (filled, df.assign(annotator=annotator, consent=consent))
-    if not best:
+        batch = int(re.match(r"[a-z]+_0*(\d+)", path.stem).group(1))
+        labels = df.set_index("item_id")[label].map(to_label) if label in df else pd.Series(dtype=float)
+        files.append((batch, set(labels.dropna().items()), df.assign(consent=consent, file=path.name)))
+    if not files:
         raise FileNotFoundError(f"no filled batches in {folder}")
-    return pd.concat([df for _, df in best.values()], ignore_index=True)
+    files.sort(key=lambda f: (f[0], -len(f[1])))           # most filled first within a batch
+    kept, letters = [], Counter()
+    for batch, labels, df in files:
+        if any(b == batch and labels <= other for b, other, _ in kept):
+            continue
+        kept.append((batch, labels, df))
+        letters[batch] += 1
+        df["annotator"] = f"{batch:03d}{chr(96 + letters[batch])}"
+        df["batch"] = batch
+    return pd.concat([df for _, _, df in kept], ignore_index=True)
 
 
 def alpha_per_label(long: pd.DataFrame, labels: list[str], skip_flag: str = "nieczytelne") -> dict:
