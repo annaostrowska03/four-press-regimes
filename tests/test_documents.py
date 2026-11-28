@@ -41,6 +41,13 @@ def test_txt_round_trip(tmp_path):
     assert list(df.clickbait) == ["TAK", "NIE", None]
 
 
+def test_txt_reads_team_ids(tmp_path):
+    path = tmp_path / "paczka_zespol_ania.txt"
+    write_txt(path, 1, pd.DataFrame({"item_id": ["t001", "t002"], "headline": ["Co dalej?", "Wojna"]}))
+    df, _ = read_txt(path)
+    assert list(df.item_id) == ["t001", "t002"]
+
+
 def test_txt_consent_typed_in_brackets(tmp_path):
     path = tmp_path / "paczka_002.txt"
     write_txt(path, 2, BATCH)

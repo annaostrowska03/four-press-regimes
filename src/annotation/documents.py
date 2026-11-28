@@ -71,7 +71,7 @@ def read_docx(path) -> tuple[pd.DataFrame, str | None]:
 
 
 # ---------------------------------------------------------------- text
-ITEM = re.compile(r"^\[(i\d+)\]\s*(.*)$")
+ITEM = re.compile(r"^\[([a-z]\d+)\]\s*(.*)$")   # i00001 (class), t001 (team)
 FIELD = re.compile(r"^(clickbait|nieczytelne)\s*:\s*(.*)$", re.IGNORECASE)
 CONSENT = re.compile(r"^ZGODA[^:]*:\s*(.*)$", re.IGNORECASE)
 
