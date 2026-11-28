@@ -85,6 +85,11 @@ def main():
         det += [{"object_id": p["id"], "page": 0, "x": round(x, 1), "y": round(y, 1), "w": round(w, 1),
                  "h": round(h, 1), "score": 1.0, "text": t} for x, y, w, h, t in p["boxes"]]
     (OUT / "tasks_blank.json").write_text(json.dumps(blank, ensure_ascii=False, indent=1), encoding="utf-8")
+    # PRL pages show the newspaper and date next to headlines the team labels blind:
+    # import them only after the team batch is done.
+    for name, is_prl in (("tasks_blank_1_1918-45.json", False), ("tasks_blank_2_prl.json", True)):
+        part = [t for t in blank if (t["data"]["period"] == "prl") == is_prl]
+        (OUT / name).write_text(json.dumps(part, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "tasks_predicted.json").write_text(json.dumps(predicted, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "label_config.xml").write_text(CONFIG, encoding="utf-8")
     pd.DataFrame(det).to_csv(OUT / "detections_line.csv", index=False, encoding="utf-8-sig")
