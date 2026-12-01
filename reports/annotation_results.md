@@ -41,6 +41,38 @@ Text confidence (share of known words x share of normal characters) per period: 
 
 793 headlines with at least 3 labels, 3 random labels kept, 200 runs (mean and 2.5-97.5 percentiles): alpha 0.262 (0.218-0.298), kappa 0.262 (0.217-0.298), 1918-39 0.293 (0.266-0.316), 1939-45 0.233 (0.209-0.251).
 
+## Team round (1945-89, 1989-now, 60 controls)
+
+Members: 3; labels: 2865 of 2880; marked unreadable: 15 (0.5%). Share of TAK per member: m1 24%, m2 17%, m3 15%.
+
+| set | headlines (>=2 labels) | Krippendorff alpha | Fleiss kappa | unreadable |
+|---|---|---|---|---|
+| 1945-89 | 449 | 0.383 | 0.376 | 0.5% |
+| 1989-now | 450 | 0.357 | 0.357 | 0.6% |
+| controls (1918-45) | 60 | 0.251 | 0.247 | 0.0% |
+| all | 959 | 0.405 | 0.404 | 0.5% |
+
+| period | headlines | share of TAK labels (95% CI) | headlines with TAK majority (95% CI) |
+|---|---|---|---|
+| 1945-89 | 449 | 7.2% (5.3%-9.1%) | 5.9% (3.9%-8.1%) |
+| 1989-now | 450 | 29.7% (26.6%-32.9%) | 27.2% (23.2%-31.6%) |
+
+1989-now by source (majority share): gdelt 36.0% (n=150), rzeczpospolita 10.3% (n=150), wayback 35.3% (n=150).
+
+### Controls: team vs class
+
+60 control headlines (class majority: 30 TAK, 30 NIE). Team majority agrees with the class majority on 53% (Cohen kappa 0.07). Team TAK majority on class-TAK controls: 20%; on class-NIE controls: 13%. Mean share of TAK labels: team 21.7%, class 48.3%.
+
+### Differences between periods (majority share, 95% bootstrap CI)
+
+Class labels for 1918-45, team labels for 1945-now; the controls above show how the two groups differ.
+
+- 1918-39 minus 1945-89: +23.9% (+19.1% to +28.7%)
+- 1939-45 minus 1945-89: +17.1% (+12.8% to +21.5%)
+- 1989-now minus 1945-89: +21.3% (+16.7% to +25.9%)
+- 1989-now minus 1918-39: -2.6% (-8.2% to +3.2%)
+- 1989-now print only (Rzeczpospolita) minus 1945-89: +4.4% (-0.6% to +9.7%)
+
 ## Examples (all annotators agree)
 
 - 1918-39, TAK: „Dzikie wybryki szowinistów litewskich”; „Nie pamiętam, nie pamiętam, nie pamiętam... Zeznania żony ogrodnika w procesie Gorgonowej”; „Coraz to większa fala oburzenia Nieuczciwy manewr Hoare'a”; „Ofiarna walka trwa dalej”

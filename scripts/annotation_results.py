@@ -123,10 +123,130 @@ def robustness(long: pd.DataFrame, key: pd.DataFrame) -> list[str]:
     return lines + [""]
 
 
+def load_team(folder: Path, team_key: pd.DataFrame) -> pd.DataFrame:
+    """Labels of the team batch: every member labels the same headlines (ids t001...).
+
+    Members get anonymous ids (m1, m2, ...) in file-name order; names never reach the output.
+    """
+    rows = []
+    paths = sorted(p for p in folder.iterdir() if p.suffix.lower() in {".xlsx", ".docx", ".txt"})
+    for i, path in enumerate(paths, 1):
+        df, _ = read_one(path)
+        df = df.rename(columns={"id": "item_id"})
+        df["clickbait"] = df["clickbait"].map(to_label)
+        df["nieczytelne"] = df.get("nieczytelne", pd.Series(index=df.index)).map(to_binary)
+        rows.append(df[["item_id", "clickbait", "nieczytelne"]].assign(annotator=f"m{i}"))
+    long = pd.concat(rows, ignore_index=True)
+    return long.merge(team_key[["item_id", "period", "control", "class_tak_share", "extraction"]], on="item_id")
+
+
+def diff_ci(a: np.ndarray, b: np.ndarray, rng) -> tuple[float, float, float]:
+    diffs = [a[rng.integers(0, len(a), len(a))].mean() - b[rng.integers(0, len(b), len(b))].mean()
+             for _ in range(N_BOOT)]
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return a.mean() - b.mean(), lo, hi
+
+
+def team_section(team: pd.DataFrame, rates: dict, rng) -> list[str]:
+    """Team round (1945-now plus 60 class controls): agreement, rates, controls, contrasts."""
+    lines = ["## Team round (1945-89, 1989-now, 60 controls)", "",
+             f"Members: {team['annotator'].nunique()}; labels: {int(team['clickbait'].notna().sum())} "
+             f"of {len(team)}; marked unreadable: {int(team['nieczytelne'].sum())} "
+             f"({team['nieczytelne'].mean():.1%}). Share of TAK per member: "
+             + ", ".join(f"{a} {g['clickbait'].mean():.0%}" for a, g in team.groupby("annotator")) + ".", "",
+             "| set | headlines (>=2 labels) | Krippendorff alpha | Fleiss kappa | unreadable |",
+             "|---|---|---|---|---|"]
+    groups = [("1945-89", team[~team["control"] & (team["period"] == "prl")]),
+              ("1989-now", team[~team["control"] & (team["period"] == "post1989")]),
+              ("controls (1918-45)", team[team["control"]]),
+              ("all", team)]
+    for name, g in groups:
+        a, k, n = agreement(g)
+        lines.append(f"| {name} | {n} | {a:.3f} | {k:.3f} | {g['nieczytelne'].mean():.1%} |")
+    lines += ["", "| period | headlines | share of TAK labels (95% CI) | headlines with TAK majority (95% CI) |",
+              "|---|---|---|---|"]
+    for p in ("prl", "post1989"):
+        t = item_table(team[~team["control"] & (team["period"] == p)])
+        t = t[t["n"] >= 2]
+        share, maj = t["share"].to_numpy(), t["majority"].to_numpy()
+        rates[p] = (share, maj)
+        lo, hi = boot_ci(share, rng)
+        mlo, mhi = boot_ci(maj, rng)
+        lines.append(f"| {PERIOD_NAMES[p]} | {len(t)} | {share.mean():.1%} ({lo:.1%}-{hi:.1%}) "
+                     f"| {maj.mean():.1%} ({mlo:.1%}-{mhi:.1%}) |")
+    lines.append("")
+
+    post = team[~team["control"] & (team["period"] == "post1989")]
+    src = item_table(post).merge(post.drop_duplicates("item_id")[["item_id", "extraction"]], on="item_id")
+    lines += ["1989-now by source (majority share): " + ", ".join(
+        f"{s} {g['majority'].mean():.1%} (n={len(g)})" for s, g in src.groupby("extraction")) + ".", ""]
+
+    ctrl = item_table(team[team["control"]]).merge(
+        team.drop_duplicates("item_id")[["item_id", "class_tak_share"]], on="item_id")
+    class_maj = (ctrl["class_tak_share"] > 0.5).astype(float)
+    team_maj = ctrl["majority"].clip(0, 1).round()
+    po = float((team_maj == class_maj).mean())
+    pa, pb = team_maj.mean(), class_maj.mean()
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    lines += ["### Controls: team vs class", "",
+              f"{len(ctrl)} control headlines (class majority: {int(class_maj.sum())} TAK, "
+              f"{int(len(ctrl) - class_maj.sum())} NIE). Team majority agrees with the class majority on "
+              f"{po:.0%} (Cohen kappa {(po - pe) / (1 - pe):.2f}). Team TAK majority on class-TAK controls: "
+              f"{team_maj[class_maj == 1].mean():.0%}; on class-NIE controls: {team_maj[class_maj == 0].mean():.0%}. "
+              f"Mean share of TAK labels: team {ctrl['share'].mean():.1%}, class {ctrl['class_tak_share'].mean():.1%}.",
+              ""]
+
+    lines += ["### Differences between periods (majority share, 95% bootstrap CI)", "",
+              "Class labels for 1918-45, team labels for 1945-now; the controls above show how the two "
+              "groups differ.", ""]
+    for a, b in (("interwar", "prl"), ("occupation", "prl"), ("post1989", "prl"), ("post1989", "interwar")):
+        if a in rates and b in rates:
+            d, lo, hi = diff_ci(rates[a][1], rates[b][1], rng)
+            lines.append(f"- {PERIOD_NAMES[a]} minus {PERIOD_NAMES[b]}: {d:+.1%} ({lo:+.1%} to {hi:+.1%})")
+    rz = src[src["extraction"] == "rzeczpospolita"]["majority"].to_numpy()
+    if len(rz) and "prl" in rates:
+        d, lo, hi = diff_ci(rz, rates["prl"][1], rng)
+        lines.append(f"- 1989-now print only (Rzeczpospolita) minus 1945-89: {d:+.1%} ({lo:+.1%} to {hi:+.1%})")
+    return lines + [""]
+
+
+PUBLIC = {"interwar", "occupation"}  # headline text may be released only for 1918-45
+COUNTS = ROOT / "data/labels/labels_per_headline.csv"
+
+
+def counts(labels: pd.DataFrame) -> pd.DataFrame:
+    """yes / no / unreadable labels per headline; nothing about who gave them."""
+    lab = labels[labels["clickbait"].notna() | (labels["nieczytelne"] == 1)]
+    unread = lab["nieczytelne"] == 1
+    return pd.DataFrame({"yes": (~unread & (lab["clickbait"] == 1)).groupby(lab["item_id"]).sum(),
+                         "no": (~unread & (lab["clickbait"] == 0)).groupby(lab["item_id"]).sum(),
+                         "unreadable": unread.groupby(lab["item_id"]).sum()}).astype(int).reset_index()
+
+
+def export_counts(long, key, team, team_key):
+    """Aggregated labels for the repository: enough to recompute the rates and alpha."""
+    k = key.reset_index().rename(columns={"id_naglowka": "item_id", "id_korpusu": "id"})
+    parts = [counts(long).merge(k[["item_id", "id", "period", "newspaper", "date", "source", "text"]],
+                                on="item_id").assign(round="class")]
+    if team is not None:
+        tk = team_key.rename(columns={"corpus_id": "id"})
+        t = counts(team).merge(tk[["item_id", "id", "period", "newspaper", "date", "source", "text", "control"]],
+                               on="item_id")
+        parts.append(t.assign(round=np.where(t["control"], "team control", "team")).drop(columns="control"))
+    out = pd.concat(parts, ignore_index=True)
+    out.loc[~out["period"].isin(PUBLIC), "text"] = ""   # no post-1945 text in the repository
+    cols = ["id", "round", "period", "newspaper", "date", "source", "text", "yes", "no", "unreadable"]
+    COUNTS.parent.mkdir(parents=True, exist_ok=True)
+    out[cols].sort_values(["round", "id"]).to_csv(COUNTS, index=False, encoding="utf-8")
+    print("->", COUNTS)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder", type=Path)
     ap.add_argument("--key", type=Path, required=True)
+    ap.add_argument("--team", type=Path, help="folder with the team's filled batches")
+    ap.add_argument("--team-key", type=Path, default=ROOT / "data/batches_team/klucz_zespol.csv")
     ap.add_argument("--seed", type=int, default=2026)
     args = ap.parse_args()
     rng = np.random.default_rng(args.seed)
@@ -192,6 +312,13 @@ def main():
     lines += robustness(long, key)
     lines += three_labels(long, rng)
 
+    team = None
+    if args.team:
+        team = load_team(args.team, pd.read_csv(args.team_key))
+        team.to_csv(out_dir / "team_labels_long.csv", index=False, encoding="utf-8-sig")
+        lines += team_section(team, rates, rng)
+    export_counts(long, key, team, pd.read_csv(args.team_key) if args.team else None)
+
     examples = item_table(long)
     examples = examples[examples["n"] >= 3].merge(key[["text", "period"]], left_on="item_id",
                                                   right_index=True)
@@ -218,10 +345,16 @@ def plot(rates: dict, path: Path, rng):
     means = [rates[n][1].mean() * 100 for n in names]
     cis = [boot_ci(rates[n][1], rng) for n in names]
     err = [[m - lo * 100 for m, (lo, _) in zip(means, cis)], [hi * 100 - m for m, (_, hi) in zip(means, cis)]]
+    team = {"prl", "post1989"}  # labelled by the team, the other periods by the class
+    colors = ["#eb6834" if n in team else "#2a78d6" for n in names]
     fig, ax = plt.subplots(figsize=(5, 3.2))
-    ax.bar([PERIOD_NAMES[n] for n in names], means, color="#2a78d6", width=0.55, yerr=err, capsize=6)
+    ax.bar([PERIOD_NAMES[n] for n in names], means, color=colors, width=0.55, yerr=err, capsize=6)
     for i, m in enumerate(means):
         ax.text(i, m / 2, f"{m:.0f}%", ha="center", color="white", fontweight="bold")
+    if team & set(names):
+        from matplotlib.patches import Patch
+        ax.legend(handles=[Patch(color="#2a78d6", label="class (57 students)"),
+                           Patch(color="#eb6834", label="team (3 members)")], fontsize=8, frameon=False)
     ax.set_ylabel("headlines judged clickbait (%)")
     ax.set_title("Clickbait rate by period (majority of annotators, 95% CI)", fontsize=10)
     ax.spines[["top", "right"]].set_visible(False)
