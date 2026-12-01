@@ -130,6 +130,8 @@ Figures and the proof-of-concept notebook: `scripts/make_figures.py`, `scripts/m
 
 ## Data and licences
 
+- The aggregated labels (`data/labels/labels_per_headline.csv`) are released under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Only public-domain headlines (1918–45) are in this repository. Later periods are kept as ids,
   dates and links; their texts stay local (`.gitignore`).
 - WBC (PRL) is available within fair use. The Rzeczpospolita corpus (D. Weiss, (c) Presspublica)
