@@ -17,6 +17,31 @@ pytest
 
 All scripts are run from the repository root. Sizes and seeds are in `config/`.
 
+## Reproduce one result
+
+The released labels (`data/labels/labels_per_headline.csv`: numbers of yes, no and unreadable
+labels per headline, no annotator data; headline text only for public-domain 1918–45) are
+enough to recompute the clickbait rates and agreement of the report:
+
+```
+python scripts/clickbait_rates.py
+```
+
+Expected output (a few seconds):
+
+| round | period | headlines | clickbait by majority (95% CI) | alpha |
+|---|---|---|---|---|
+| class | 1918-39 | 448 | 29.8% (25.8%-33.9%) | 0.254 |
+| class | 1939-45 | 449 | 23.1% (19.4%-26.8%) | 0.323 |
+| team | 1989-now | 450 | 27.2% (23.1%-31.2%) | 0.357 |
+| team | 1945-89 | 449 | 5.9% (3.8%-8.0%) | 0.383 |
+| team control | 1918-39 | 30 | 10.0% (0.0%-23.3%) | 0.209 |
+| team control | 1939-45 | 30 | 23.3% (10.0%-40.0%) | 0.270 |
+
+The class labelled 1918–45, the team 1945–now; on the 60 control headlines the team is
+much stricter than the class (see `reports/annotation_results.md`), so compare periods
+within one round.
+
 ## Pipeline
 
 **1. Collect candidate headlines** (`data/interim/*_candidates.csv`)
