@@ -69,6 +69,8 @@ python scripts/make_labelstudio_tasks.py            # 30 pages for hand-drawn bo
 python scripts/labelstudio_to_gt.py export.json
 python scripts/eval_detection.py data/labelstudio/detections_line.csv   # precision / recall per period
 python scripts/run_ocr.py --engines alto easyocr && python scripts/eval_ocr.py data/interim/ocr_*.csv
+python scripts/baseline_tfidf.py --key klucz.csv    # first classifier on the class labels -> reports/baseline_tfidf.csv
+python scripts/measure_runtime.py                   # wall time and memory of the offline stages -> reports/runtime.csv
 ```
 
 Figures and the proof-of-concept notebook: `scripts/make_figures.py`, `scripts/make_poc_notebook.py`.

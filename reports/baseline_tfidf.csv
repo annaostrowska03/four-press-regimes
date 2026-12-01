@@ -1,0 +1,9 @@
+model,setting,macro_f1,seconds
+TF-IDF + LR,"train interwar, test occupation",0.5824110811731947,0.10848119994625449
+TF-IDF + LR,"train occupation, test interwar",0.5291198188511574,0.13714540004730225
+TF-IDF + LR,"5-fold CV by issue, 1918-45",0.6236336270150833,0.6523602000670508
+TF-IDF + LR,  (std over folds),0.028214085408920724,0.0
+length only,"train interwar, test occupation",0.45723425778060767,0.010456399992108345
+length only,"train occupation, test interwar",0.4364377656316481,0.013468499993905425
+length only,"5-fold CV by issue, 1918-45",0.4851967064998449,0.057294399943202734
+length only,  (std over folds),0.02488613410578834,0.0
