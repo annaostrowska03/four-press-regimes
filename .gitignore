@@ -39,3 +39,7 @@ data/interim/reserve.csv
 data/interim/review*.xlsx
 data/interim/przeglad*.xlsx
 *.egg-info/
+
+materilas/
+# zip with data from Teams (post-1945 texts)
+data/*.zip

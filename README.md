@@ -42,6 +42,25 @@ The class labelled 1918–45, the team 1945–now; on the 60 control headlines t
 much stricter than the class (see `reports/annotation_results.md`), so compare periods
 within one round.
 
+## Exploratory data analysis
+
+`notebooks/eda.ipynb` reproduces the numbers of the EDA section of the report (run it from the
+`notebooks/` folder). Besides the released labels it needs files that are not in the
+repository: post-1945 headline texts (copyright) and the labels per annotator (annotator
+consent). Without them, use `scripts/clickbait_rates.py` above. Team members get the files as
+one archive on Teams and put them here:
+
+| file | folder |
+|---|---|
+| `headlines.csv` | `data/processed/` |
+| `labels_long.csv`, `team_labels_long.csv` | `data/batches_filled/` |
+| `klucz.csv` | `data/batches/` |
+| `klucz_zespol.csv` | `data/batches_team/` |
+
+All of these folders are in `.gitignore`. The texts can be rebuilt with the pipeline below, but
+not the labels, which are human judgements. A rebuild will also not give exactly the same
+headlines, because web pages change and the selected headlines were checked by hand.
+
 ## Pipeline
 
 **1. Collect candidate headlines** (`data/interim/*_candidates.csv`)
