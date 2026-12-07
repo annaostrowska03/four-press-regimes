@@ -1,18 +1,13 @@
-"""Figures for the mid-term video and the Phase 2 report.
+"""Figures of the corpus and the pipeline (reports/figures/).
 
 Usage: python scripts/make_figures.py
 """
-import argparse
-import random
-import re
-
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.patches import FancyBboxPatch
 from PIL import Image
 
 from select_headlines import auto_ok, load
@@ -47,7 +42,6 @@ def title(ax, text, sub=None):
         ax.text(0, 1.02, sub, transform=ax.transAxes, fontsize=10, color=INK2, va="bottom")
 
 
-# ---------------------------------------------------------------- data
 def candidates() -> pd.DataFrame:
     meta = pd.read_csv(ROOT / "data/raw/harvest.csv").set_index("object_id")["period"]
     alto = load("alto_candidates.csv", "object_id", "Polona ALTO")
@@ -65,60 +59,6 @@ def bootstrap(x: np.ndarray, n=1000, seed=0):
     rng = np.random.default_rng(seed)
     means = rng.choice(x, size=(n, len(x)), replace=True).mean(axis=1)
     return x.mean(), np.percentile(means, 2.5), np.percentile(means, 97.5)
-
-
-# ---------------------------------------------------------------- figures
-def fig_pipeline():
-    """End to end: data steps (top row), labels (bottom left), the three research questions (right)."""
-    fig, ax = plt.subplots(figsize=(12, 5.4))
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 5.4)
-    ax.axis("off")
-
-    def box(x, y, w, h, head, body, fc="#eef3fb", ec="#2a78d6"):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1",
-                                    fc=fc, ec=ec, lw=1.4))
-        ax.text(x + w / 2, y + h - 0.28, head, ha="center", va="top", fontsize=10, fontweight="bold")
-        ax.text(x + w / 2, y + 0.18, body, ha="center", va="bottom", fontsize=8.5, color=INK2)
-
-    def arrow(x0, y0, x1, y1):
-        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=INK2, lw=1.3))
-
-    top = [("Random dates", "4 periods\n1918–2025"),
-           ("Harvest", "Polona ALTO, WBC PDF\nRzeczpospolita corpus\nWayback, GDELT"),
-           ("Headline\ndetection", "tall lines in ALTO / PDF\ntitle = lines ≥ 0.8×\nthe tallest"),
-           ("Text quality", "library OCR\nword-list correction\nconfidence score"),
-           ("Filters", "page furniture, notices\nprivate persons\ndeduplication"),
-           ("Manual review", "crop + 8 versions\n2,394 rows\n→ 1,957 headlines")]
-    w, gap, y = 1.75, 0.27, 3.0
-    for i, (head, body) in enumerate(top):
-        x = 0.1 + i * (w + gap)
-        box(x, y, w, 2.0, head, body)
-        if i < len(top) - 1:
-            arrow(x + w + 0.03, y + 1.0, x + w + gap - 0.03, y + 1.0)
-    last_x = 0.1 + 5 * (w + gap)
-
-    green, gfc = "#1baf7a", "#eaf7f1"
-    box(0.1, 0.35, 3.6, 2.1, "Annotation (binary clickbait)",
-        "class 1918–45: 1,000 headlines, 57 annotators\nteam 1945–now: 900 + 60 controls\n"
-        "≥ 3 independent labels per headline", fc=gfc, ec=green)
-    box(4.0, 0.35, 2.6, 2.1, "Majority label\nand agreement", "Krippendorff's α, Fleiss' κ\n"
-        "per period; soft share\nof yes labels", fc=gfc, ec=green)
-    arrow(last_x + w / 2, y - 0.03, 1.9, 2.48)
-    arrow(3.73, 1.4, 3.97, 1.4)
-
-    orange, ofc = "#eb6834", "#fdf0ea"
-    rqs = [("RQ1  regime comparison", "difference in clickbait share, bootstrap CI over issues"),
-           ("RQ2  headline recovery", "detection P/R, character error per period"),
-           ("RQ3  temporal transfer", "TF-IDF, HerBERT: macro F1, ECE per period")]
-    for k, (head, body) in enumerate(rqs):
-        yy = 1.78 - k * 0.74
-        ax.add_patch(FancyBboxPatch((7.0, yy), 4.85, 0.64, boxstyle="round,pad=0.02,rounding_size=0.08",
-                                    fc=ofc, ec=orange, lw=1.3))
-        ax.text(7.12, yy + 0.44, head, ha="left", va="center", fontsize=9.5, fontweight="bold")
-        ax.text(7.12, yy + 0.16, body, ha="left", va="center", fontsize=8.2, color=INK2)
-        arrow(6.63, 1.4, 6.97, yy + 0.32)
-    save(fig, "fig1_pipeline.png")
 
 
 def fig_coverage(h: pd.DataFrame):
@@ -270,49 +210,16 @@ def fig_detection():
     save(fig, "fig7_detection.png")
 
 
-def fig_design():
-    fig, ax = plt.subplots(figsize=(12, 4))
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 4)
-    ax.axis("off")
-    for g in range(3):
-        x0 = 0.3 + g * 3.2
-        ax.text(x0 + 1.4, 3.6, f"group {g + 1}: 100 headlines", ha="center", fontsize=11, fontweight="bold")
-        for b in range(3):
-            y = 2.7 - b * 0.85
-            ax.add_patch(FancyBboxPatch((x0, y), 2.8, 0.62, boxstyle="round,pad=0.01,rounding_size=0.08",
-                                        fc="#f4f4f2", ec=GRID))
-            ax.text(x0 + 0.1, y + 0.31, f"batch {g * 3 + b + 1}", va="center", fontsize=9.5)
-            for j, p in enumerate(PERIODS):
-                ax.add_patch(FancyBboxPatch((x0 + 1.05 + j * 0.43, y + 0.12), 0.38, 0.38,
-                                            boxstyle="round,pad=0,rounding_size=0.05",
-                                            fc=COLOR[p], ec=SURFACE, lw=2))
-    ax.text(10.4, 2.9, "…", fontsize=30, color=INK2, ha="center")
-    ax.text(10.4, 1.4, "60 batches\n= 20 groups\n= 2000 headlines\n× 3 labels", ha="center",
-            fontsize=11)
-    for j, p in enumerate(PERIODS):
-        ax.add_patch(FancyBboxPatch((0.3 + j * 2.2, 0.12), 0.3, 0.3, boxstyle="round,pad=0,rounding_size=0.05",
-                                    fc=COLOR[p], ec=SURFACE))
-        ax.text(0.7 + j * 2.2, 0.27, f"25 × {SHORT[p]}", va="center", fontsize=10)
-    ax.text(0.3, 3.95, "Annotation design: batches handed out in order, every headline labelled by 3 students",
-            fontsize=13, fontweight="bold")
-    save(fig, "fig8_design.png")
-
-
 def main():
     h = pd.read_csv(ROOT / "data/processed/headlines.csv")
     c = candidates()
-    fig_pipeline()
     fig_coverage(h)
     fig_funnel(c, h)
     fig_length(h)
     fig_cues(h)
     fig_quality(c)
     fig_detection()
-    fig_design()
-    random.seed(0)
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
     main()
