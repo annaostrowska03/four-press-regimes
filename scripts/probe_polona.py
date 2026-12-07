@@ -1,10 +1,13 @@
-"""Check which titles have an issue in Polona on random dates."""
+"""Check which titles have an issue in Polona on random dates.
+
+Usage: python scripts/probe_polona.py --n 5
+"""
 import argparse
 import csv
 from pathlib import Path
 
 from src.harvest.polona import issues_on_date
-from src.periods import PERIODS, load_config, random_dates
+from src.periods import PERIODS, ROOT, load_config, random_dates
 
 TITLES = load_config("sources.yaml")["titles"]
 
@@ -19,15 +22,13 @@ def main():
     ap.add_argument("--periods", nargs="*", default=list(PERIODS), choices=list(PERIODS))
     ap.add_argument("--titles", nargs="*",
                     help="try these titles instead of config/sources.yaml (one period at a time)")
-    ap.add_argument("--out", default="data/raw/probe.csv")
+    ap.add_argument("--out", type=Path, default=ROOT / "data/raw/probe.csv")
     args = ap.parse_args()
     if args.titles:
         for p in args.periods:
             TITLES[p] = args.titles
 
-    # Rows are appended as they come, so an interrupted run keeps what it found.
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out = args.out
     new_file = not out.exists()
     n_rows = 0
     with open(out, "a", newline="", encoding="utf-8") as f:
@@ -40,7 +41,7 @@ def main():
                     base = {"period": period, "date": date.isoformat(), "query_title": title}
                     try:
                         hits = issues_on_date(title, date)
-                    except Exception as e:  # keep going; record the failure
+                    except Exception as e:
                         print(f"{period:10} {date} {title:30} ERROR {type(e).__name__}")
                         w.writerow({**base, "found": -1})
                     else:
