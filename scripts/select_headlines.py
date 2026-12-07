@@ -14,13 +14,10 @@ from src.headlines.clean import NAME_LIKE, SENSITIVE, clean
 from src.headlines.normalize import normalize_text
 from src.ocr.confidence import text_confidence
 from src.ocr.postcorrect import correct
-from src.periods import ROOT, period_of
+from src.periods import ROOT
 
 MIN_CONF = 0.85
-# Filters below were added after looking at samples of rejected candidates:
-# slogans and notices in big type, mastheads, page refs, agency tags (= article text),
-# author names that the Rzeczpospolita corpus stores as titles.
-MIN_PDF_RATIO, MIN_PDF_WIDTH = 2.0, 0.22  # see scripts/split_titles.py
+MIN_PDF_RATIO, MIN_PDF_WIDTH = 2.0, 0.22  # size_ratio and rel_width from scripts/split_titles.py
 ODD_CHARS = re.compile(r"[\^\[\]{}|\\<>@#~_*]")  # OCR noise in a headline
 MASTHEADS = re.compile(r"robotnik|abc|dobry wiecz|wieczór|kurjer|kurier|głos wielkopolski|"
                        r"nowiny codzienne|ilustrowane pismo|partia socjalistyczna$|centralny organ",
@@ -146,13 +143,6 @@ def main():
              load("rz_candidates.csv", "date", "rzeczpospolita", "post1989"),
              load("web_candidates.csv", "page_id", "wayback", "post1989"),
              load("gdelt_candidates.csv", "page_id", "gdelt", "post1989")]
-    for p in sorted((ROOT / "data/interim").glob("manual_entry_*.csv")):
-        if "template" in p.name:
-            continue
-        m = pd.read_csv(p).rename(columns={"headline": "text"})
-        m["period"] = pd.to_datetime(m["date"]).dt.date.map(period_of)
-        m["group"], m["rank"], m["keep"], m["extraction"] = m["date"].astype(str), 0, "1", "manual"
-        parts.append(m)
     df = pd.concat([p for p in parts if not p.empty], ignore_index=True)
 
     df["text_raw"] = df["text"].astype(str).str.strip()
@@ -182,7 +172,6 @@ def main():
         for src in sources:
             part = g[g["extraction"] == src]
             extra = round(args.reserve * quota[src] / max(args.per_period, 1))
-            # Rows confirmed by hand (keep=1) come first; then the automatic order.
             confirmed = part[part["reviewed"] & (pd.to_numeric(part["keep"], errors="coerce") == 1)]
             ordered = pick(part.drop(confirmed.index), quota[src] + extra, rng)
             ordered = pd.concat([confirmed, ordered], ignore_index=True)

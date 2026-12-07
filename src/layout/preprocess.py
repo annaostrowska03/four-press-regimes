@@ -1,4 +1,4 @@
-"""Image preprocessing before layout detection and OCR (Phase 1 pipeline, step 1)."""
+"""Image preprocessing before OCR of headline crops."""
 import cv2
 import numpy as np
 
@@ -23,38 +23,6 @@ def binarize(gray: np.ndarray, block: int = 51, c: int = 15) -> np.ndarray:
     block = block if block % 2 else block + 1
     return cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                  cv2.THRESH_BINARY, block, c)
-
-
-def deskew_angle(binary: np.ndarray, max_angle: float = 5.0, step: float = 0.25,
-                 work_width: int = 800) -> float:
-    """Angle (degrees) to pass to `rotate` to straighten the text lines.
-
-    Projection profile: text lines are straight when the row sums of ink are most
-    "striped" (highest variance). Robust to pictures and rules, unlike a bounding
-    rectangle of all dark pixels.
-    """
-    scale = min(1.0, work_width / binary.shape[1])
-    small = cv2.resize(binary, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-    ink = (small < 128).astype(np.float32)
-    if ink.sum() < 50:
-        return 0.0
-    best, best_score = 0.0, -1.0
-    for angle in np.arange(-max_angle, max_angle + step / 2, step):
-        h, w = ink.shape
-        m = cv2.getRotationMatrix2D((w / 2, h / 2), float(angle), 1.0)
-        rows = cv2.warpAffine(ink, m, (w, h), flags=cv2.INTER_NEAREST).sum(axis=1)
-        score = float(np.var(rows))
-        if score > best_score + 1e-9:
-            best, best_score = float(angle), score
-    return round(best, 2)
-
-
-def rotate(img: np.ndarray, angle: float) -> np.ndarray:
-    if not angle:
-        return img
-    h, w = img.shape[:2]
-    m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
-    return cv2.warpAffine(img, m, (w, h), flags=cv2.INTER_CUBIC, borderValue=255)
 
 
 def preprocess(img: np.ndarray, steps=("gray", "denoise", "contrast")) -> np.ndarray:

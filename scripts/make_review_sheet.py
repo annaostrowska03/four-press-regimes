@@ -17,12 +17,11 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from PIL import Image, ImageDraw
 
 from src.harvest.alto import Block, Line, line_headline_candidates, merge_adjacent, page_size, parse_lines
-from src.headlines.variants import SCAN_VERSIONS, page_detections, scan_versions
+from src.headlines.variants import VERSIONS, page_detections, scan_versions
 from src.ocr.postcorrect import correct
 from src.periods import ROOT
 
 TABS = {"interwar": "1918-39", "occupation": "1939-45", "prl": "1945-89", "post1989": "1989-now"}
-VERSIONS = list(SCAN_VERSIONS)  # A-H
 GUIDE = [
     "Review of the selected headlines before the batches are sent out",
     "",

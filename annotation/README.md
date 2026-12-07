@@ -17,5 +17,5 @@ Guide for annotators: `manual_pl.md` (PDF `instrukcja.pdf`), English translation
 - **Agreement:** Krippendorff's α and Fleiss' κ, overall and per period. **Final label:** majority.
 
 Class session 18.11.2026: 30 batches, 1000 headlines from 1918–45, 57 annotators.
-Results: `reports/annotation_results.md`. The periods after 1945 are labelled by the team
+Results: `reports/annotation/`. The periods after 1945 are labelled by the team
 (`scripts/make_team_batch.py`).

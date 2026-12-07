@@ -5,8 +5,6 @@
 n_students: 60
 per_hour: 100         # headlines per batch
 k: 3                  # annotators per headline
-anchor_share: 0.0     # no shared set: agreement is measured within groups of 3
-gold_share: 0.0
 seed: 18112026
 labels: [clickbait]   # TAK / NIE for every headline; empty = not labelled
 flags: [nieczytelne]  # 1 = unreadable (OCR errors), skipped in agreement

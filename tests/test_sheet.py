@@ -1,7 +1,7 @@
 import pandas as pd
 from openpyxl import load_workbook
 
-from src.annotation.agreement import read_sheets
+from src.annotation.agreement import read_one
 from src.annotation.batches import annotation_sheet
 from src.annotation.sheet import CONSENT_CELL, SHEET_NAME, write_sheet
 
@@ -11,7 +11,7 @@ FLAGS = ["nieczytelne"]
 
 def test_sheet_round_trip(tmp_path):
     batch = pd.DataFrame({"item_id": ["i00001", "i00002"], "headline": ["Wojna!", "Nowy rząd"]})
-    path = tmp_path / "batch_001.xlsx"
+    path = tmp_path / "paczka_001.xlsx"
     write_sheet(path, 1, annotation_sheet(batch, LABELS, FLAGS), LABELS, FLAGS)
 
     wb = load_workbook(path)
@@ -25,6 +25,6 @@ def test_sheet_round_trip(tmp_path):
     wb["Instrukcja"][CONSENT_CELL] = "TAK"
     wb.save(path)
 
-    long = read_sheets(tmp_path)
-    assert list(long["consent"]) == ["TAK", "TAK"]
-    assert list(long["clickbait"]) == ["TAK", "NIE"]
+    df, consent = read_one(path)
+    assert consent == "TAK"
+    assert list(df["clickbait"]) == ["TAK", "NIE"]

@@ -36,7 +36,7 @@ def main():
                          "wer": round(w, 4), "wer_lo": round(w_lo, 4), "wer_hi": round(w_hi, 4)})
             print(f"{name:20} {per:11} n={len(pairs):4} CER={c:.3f} [{c_lo:.3f}, {c_hi:.3f}] "
                   f"WER={w:.3f}")
-    out_path = ROOT / "data/processed/eval_ocr.csv"
+    out_path = ROOT / "reports/eval_ocr.csv"
     pd.DataFrame(rows).to_csv(out_path, index=False)
     print(f"-> {out_path}")
 

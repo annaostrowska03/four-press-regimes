@@ -21,7 +21,6 @@ CONSENT_PL = ("Zgadzam się na wykorzystanie moich anotacji w projekcie i ich pu
               "anonimowej (bez imienia, tylko numer paczki)")
 
 
-# ---------------------------------------------------------------- Word
 def write_docx(path, batch_no: int, batch: pd.DataFrame):
     from docx import Document
     from docx.shared import Pt
@@ -70,7 +69,6 @@ def read_docx(path) -> tuple[pd.DataFrame, str | None]:
     return pd.DataFrame(rows), consent
 
 
-# ---------------------------------------------------------------- text
 ITEM = re.compile(r"^\[([a-z]\d+)\]\s*(.*)$")   # i00001 (class), t001 (team)
 FIELD = re.compile(r"^(clickbait|nieczytelne)\s*:\s*(.*)$", re.IGNORECASE)
 CONSENT = re.compile(r"^ZGODA[^:]*:\s*(.*)$", re.IGNORECASE)

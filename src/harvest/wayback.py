@@ -1,4 +1,5 @@
 """Wayback Machine home pages: capture lookup (CDX), download and headline candidates."""
+import datetime as dt
 import re
 import time
 
@@ -21,7 +22,7 @@ def snapshot(site: str, date, days: int = 3) -> tuple[str, str] | None:
     """(timestamp, original url) of the first good capture of the home page in
     [date, date + days), or None."""
     start = date.strftime("%Y%m%d")
-    end = (date + __import__("datetime").timedelta(days=days)).strftime("%Y%m%d")
+    end = (date + dt.timedelta(days=days)).strftime("%Y%m%d")
     r = requests.get(CDX, params={"url": f"{site}/", "from": start, "to": end,
                                   "output": "json", "filter": ["statuscode:[23]..",
                                                                "mimetype:text/html"],

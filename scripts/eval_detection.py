@@ -49,7 +49,7 @@ def main():
                   f"IoU P={res['iou_precision'][0]:.2f} R={res['iou_recall'][0]:.2f}  "
                   f"cover P={res['cov_precision'][0]:.2f} R={res['cov_recall'][0]:.2f} "
                   f"[{res['cov_recall'][1]:.2f}, {res['cov_recall'][2]:.2f}]")
-    out = ROOT / "data/processed/eval_detection.csv"
+    out = ROOT / "reports/eval_detection.csv"
     pd.DataFrame(rows).to_csv(out, index=False)
     print(f"-> {out}")
 

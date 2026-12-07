@@ -73,8 +73,8 @@ def download_alto(object_id: str, dest) -> int:
     return len(r.content)
 
 
-MONTHS_GEN =["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca",
-              "sierpnia", "września", "października", "listopada", "grudnia"]
+MONTHS_GEN = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca",
+               "sierpnia", "września", "października", "listopada", "grudnia"]
 
 
 def issues_on_date(title: str, date) -> list[dict]:

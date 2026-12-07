@@ -61,7 +61,7 @@ def main():
         refresh(done, args.top_k, cand_path)
         return
 
-    failures = 0  # consecutive connection errors
+    failures = 0  # connection errors in a row
     dates = random_dates("post1989", args.max_dates, args.seed)
     random.Random(args.seed).shuffle(dates)
     with open(pages_path, "a", newline="", encoding="utf-8") as f:
@@ -88,7 +88,7 @@ def main():
                     if failures >= args.max_failures:
                         sys.exit(f"stopped after {failures} connection errors in a row; "
                                  "the archive is refusing us, try again later")
-                    time.sleep(30 * failures)  # back off
+                    time.sleep(30 * failures)
                     continue
                 except Exception as e:
                     print(f"{date} {site}: {type(e).__name__} {str(e)[:80]}")
@@ -99,12 +99,7 @@ def main():
                 w.writerow({"date": date.isoformat(), "site": site, "timestamp": ts,
                             "url": url, "n_candidates": len(found)})
                 f.flush()
-                cands.append(pd.DataFrame([{
-                    "page_id": f"{site}_{ts}", "rank": i, "keep": "", "newspaper": site,
-                    "date": f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", "license": "web archive; text only",
-                    "source": f"https://web.archive.org/web/{ts}/{url}", "text": c["text"],
-                            "conf": text_confidence(c["text"]), "score": c["score"], "url": c["url"]}
-                    for i, c in enumerate(found, 1)]))
+                cands.append(rows(site, ts, url, found))
                 pd.concat(cands, ignore_index=True).to_csv(cand_path, index=False,
                                                             encoding="utf-8-sig")
                 have += 1

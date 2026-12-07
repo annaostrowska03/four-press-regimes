@@ -1,14 +1,14 @@
 import cv2
 import numpy as np
 
-from src.layout.preprocess import binarize, crop, deskew_angle, preprocess, rotate
+from src.layout.preprocess import binarize, crop, preprocess
 
 
-def _page(angle=0.0):
+def _page():
     img = np.full((400, 600), 230, np.uint8)
     for y in range(60, 360, 40):
         cv2.rectangle(img, (50, y), (550, y + 12), 20, -1)  # dark "text lines"
-    return rotate(img, angle)
+    return img
 
 
 def test_preprocess_keeps_shape_and_gray():
@@ -21,15 +21,6 @@ def test_preprocess_keeps_shape_and_gray():
 def test_binarize_separates_text_from_paper():
     b = binarize(_page())
     assert b[65, 300] == 0 and b[40, 300] == 255
-
-
-def test_deskew_finds_and_undoes_small_rotation():
-    assert abs(deskew_angle(binarize(_page()))) <= 0.25
-    for tilt in (3.0, -2.0):
-        angle = deskew_angle(binarize(_page(tilt)))
-        assert abs(angle + tilt) <= 0.5          # rotating by `angle` undoes the tilt
-        straight = rotate(_page(tilt), angle)
-        assert abs(deskew_angle(binarize(straight))) <= 0.5
 
 
 def test_crop_is_clipped_to_image():

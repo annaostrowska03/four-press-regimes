@@ -29,19 +29,6 @@ def wer(reference: str, hypothesis: str) -> float:
     return edit_distance(ref, hyp) / max(len(ref), 1)
 
 
-def corpus_wer(pairs: list[tuple[str, str]]) -> float:
-    edits = sum(edit_distance(normalize(r).split(), normalize(h).split()) for r, h in pairs)
-    words = sum(len(normalize(r).split()) for r, _ in pairs)
-    return edits / max(words, 1)
-
-
-def corpus_cer(pairs: list[tuple[str, str]]) -> float:
-    """Micro-averaged CER: total edits / total reference characters."""
-    edits = sum(edit_distance(normalize(r), normalize(h)) for r, h in pairs)
-    chars = sum(len(normalize(r)) for r, _ in pairs)
-    return edits / max(chars, 1)
-
-
 def _counts(pairs, metric: str) -> list[tuple[int, int]]:
     """(edits, reference length) per pair, in characters ("cer") or words ("wer")."""
     if metric == "cer":
@@ -70,8 +57,3 @@ def bootstrap_ci(pairs: list[tuple[str, str]], n_boot: int = 1000, alpha: float 
     lo = stats[int(alpha / 2 * n_boot)]
     hi = stats[int((1 - alpha / 2) * n_boot) - 1]
     return rate(counts), lo, hi
-
-
-if __name__ == "__main__":
-    demo = [("Wojna w Europie!", "Wojna w Enropie!"), ("Nowy rząd", "Nowy rzad")]
-    print(bootstrap_ci(demo, n_boot=200))

@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.annotation.agreement import read_sheets
+from annotation_results import load
 from src.annotation.documents import read_docx, read_txt, write_docx, write_txt
 
 BATCH = pd.DataFrame({"item_id": ["i00001", "i00002", "i00003"],
@@ -55,7 +55,7 @@ def test_txt_consent_typed_in_brackets(tmp_path):
     assert read_txt(path)[1] == "TAK"
 
 
-def test_read_sheets_mixed_formats_prefers_filled(tmp_path):
+def test_load_drops_empty_copies(tmp_path):
     write_txt(tmp_path / "paczka_001.txt", 1, BATCH)     # empty copy
     path = tmp_path / "paczka_001.docx"
     write_docx(path, 1, BATCH)
@@ -65,13 +65,13 @@ def test_read_sheets_mixed_formats_prefers_filled(tmp_path):
         doc.tables[1].cell(i, 2).text = "NIE"
     doc.save(path)
     write_txt(tmp_path / "paczka_002.txt", 2, BATCH)
-    long = read_sheets(tmp_path)
-    one = long[long.annotator == "001a"]
-    assert len(one) == 3 and set(one.clickbait) == {"NIE"}
-    assert set(long.annotator) == {"001a", "002a"}
+    long, files = load(tmp_path)
+    assert set(long.annotator) == {"b001a"}
+    assert len(long) == 3 and set(long.clickbait) == {0}
+    assert sorted(files.status) == ["kept", "less than half filled", "less than half filled"]
 
 
-def test_read_sheets_same_batch_several_people(tmp_path):
+def test_load_same_batch_several_people(tmp_path):
     from docx import Document
 
     def filled(name, answers):
@@ -85,6 +85,7 @@ def test_read_sheets_same_batch_several_people(tmp_path):
     filled("paczka_001.docx", ["TAK", "NIE", "NIE"])
     filled("paczka_001_Jan_Kowalski.docx", ["NIE", "NIE", "NIE"])   # another person
     filled("paczka_001_kopia.docx", ["TAK", "NIE", "NIE"])          # the first one sent twice
-    long = read_sheets(tmp_path)
-    assert sorted(long.annotator.unique()) == ["001a", "001b"]
+    long, files = load(tmp_path)
+    assert sorted(long.annotator.unique()) == ["b001a", "b001b"]
     assert set(long.batch) == {1}
+    assert files.status.str.startswith("duplicate").sum() == 1

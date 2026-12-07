@@ -2,8 +2,6 @@
 n_students: 3
 per_hour: 30
 k: 3
-anchor_share: 0.0
-gold_share: 0.0
 seed: 13112026
 labels: [clickbait]   # TAK / NIE for every headline; empty = not labelled
 flags: [nieczytelne]

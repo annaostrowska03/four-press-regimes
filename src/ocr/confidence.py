@@ -5,7 +5,6 @@ from src.headlines.normalize import WORD, normalize_text, zipf
 
 KNOWN_ZIPF = 1.0          # word appears in the frequency list at all (about 1 per 100 million)
 NORMAL_CHARS = re.compile(r"[\w\s.,:;!?\"'„”«»()\-–—%/]", re.UNICODE)
-THRESHOLD = 0.75
 
 
 def _name_like(word: str, position: int) -> bool:
@@ -34,13 +33,5 @@ def garbage_share(text: str) -> float:
     return sum(not NORMAL_CHARS.match(c) for c in chars) / len(chars)
 
 
-def text_confidence(text: str, engine_conf: float | None = None) -> float:
-    score = known_share(text) * (1 - garbage_share(text))
-    if engine_conf is not None:
-        score = (score + engine_conf) / 2
-    return round(score, 3)
-
-
-def needs_check(text: str, engine_conf: float | None = None,
-                threshold: float = THRESHOLD) -> bool:
-    return text_confidence(text, engine_conf) < threshold
+def text_confidence(text: str) -> float:
+    return round(known_share(text) * (1 - garbage_share(text)), 3)

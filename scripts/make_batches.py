@@ -29,9 +29,8 @@ def main():
 
     cfg = load_config(args.config)
     plan = BatchPlan.from_config(cfg)
-    print(f"{plan.n_students} batches x {plan.per_hour} headlines "
-          f"({plan.n_anchor} anchor, {plan.n_gold} gold, {plan.regular_per_batch} regular), "
-          f"k={plan.k} -> {plan.n_required} distinct headlines needed")
+    print(f"{plan.n_students} batches x {plan.per_hour} headlines, k={plan.k} "
+          f"-> {plan.n_required} distinct headlines needed")
 
     df = pd.read_csv(args.headlines)
     if "needs_review" in df and not args.allow_review:

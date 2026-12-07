@@ -6,10 +6,8 @@ import pandas as pd
 
 from src.harvest.alto import Block, Line, is_boilerplate, line_headline_candidates, merge_adjacent
 
-SCAN_VERSIONS = {"A": "title", "B": "as detected", "C": "extended", "D": "whole OCR block",
-                 "E": "with the line above", "F": "looser title", "G": "joined with neighbours",
-                 "H": "without OCR correction"}
-OTHER_VERSIONS = list(SCAN_VERSIONS)[1:]
+VERSIONS = list("ABCDEFGH")  # described in the guide tab of scripts/make_review_sheet.py
+OTHER_VERSIONS = VERSIONS[1:]
 
 
 def covered(a: Block, b: Block) -> float:
@@ -86,7 +84,6 @@ def split_title(lines: list[Line], ratio: float = 0.8) -> tuple[str, str]:
         if not (big or unfinished):
             break
         end += 1
-    # A small line above the title that it grammatically continues ("a" kicker) is rare; keep it out.
     title = _join(lines[first:end])
     rest = _join(lines[:first] + lines[end:])
     return title, rest

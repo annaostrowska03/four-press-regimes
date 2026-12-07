@@ -111,7 +111,7 @@ def is_boilerplate(text: str) -> bool:
 
 
 def headline_candidates(blocks: list[Block], top_k: int | None = 25, min_ratio: float = 1.5,
-                        max_chars: int = 200, drop_boilerplate: bool = True) -> list[Block]:
+                        max_chars: int = 200) -> list[Block]:
     """Blocks whose type is at least `min_ratio` x the page's median, largest first.
 
     Drops date lines, prices, page counts and fragments under 4 letters (masthead
@@ -122,7 +122,7 @@ def headline_candidates(blocks: list[Block], top_k: int | None = 25, min_ratio: 
         return []
     body = statistics.median(b.size for b in blocks)
     big = [b for b in blocks if b.size >= min_ratio * body and len(b.text) <= max_chars
-           and not (drop_boilerplate and is_boilerplate(b.text))]
+           and not is_boilerplate(b.text)]
     big = sorted(big, key=lambda b: (-b.size, b.vpos))
     return big[:top_k] if top_k else big
 
@@ -159,9 +159,7 @@ def parse_lines(xml: bytes | str) -> list[Line]:
 
 
 def line_headline_candidates(lines: list[Line], min_ratio: float = 1.6, max_chars: int = 200,
-                             drop_boilerplate: bool = True,
-                             continue_ratio: float | None = 1.25, bridge: bool = False,
-                             title_only: bool = False) -> list[Block]:
+                             continue_ratio: float | None = 1.25, bridge: bool = False) -> list[Block]:
     """Headlines from line heights: consecutive tall lines of one block form one headline.
 
     Finds headlines that the OCR put in one block with their article, where the
@@ -169,8 +167,7 @@ def line_headline_candidates(lines: list[Line], min_ratio: float = 1.6, max_char
     the page's median line height; following lines of the same block join it while
     they are >= continue_ratio x median (subtitles set smaller than the title).
     bridge: also keep one smaller line between two tall ones (a word set in a
-    smaller italic inside a headline). title_only: a line joins only if it is at least
-    0.8 x the first line (no subtitles). `size` of a result is its median line height.
+    smaller italic inside a headline). `size` of a result is its median line height.
     """
     if not lines:
         return []
@@ -178,8 +175,7 @@ def line_headline_candidates(lines: list[Line], min_ratio: float = 1.6, max_char
     keep_going = (continue_ratio or min_ratio) * body
     groups, current = [], []
     for i, ln in enumerate(lines):
-        need = max(keep_going, 0.8 * current[0].height) if title_only and current else keep_going
-        if current and current[-1].block == ln.block and ln.height >= need:
+        if current and current[-1].block == ln.block and ln.height >= keep_going:
             current.append(ln)
             continue
         nxt = lines[i + 1] if i + 1 < len(lines) else None
@@ -205,7 +201,7 @@ def line_headline_candidates(lines: list[Line], min_ratio: float = 1.6, max_char
             text = longer
             kept.append(ln)
         g = kept
-        if len(text) > max_chars or (drop_boilerplate and is_boilerplate(text)):
+        if len(text) > max_chars or is_boilerplate(text):
             continue
         x0 = min(ln.hpos for ln in g)
         y0 = min(ln.vpos for ln in g)

@@ -1,7 +1,7 @@
 import pytest
 
 from src.headlines.normalize import candidates, evaluate, normalize_text
-from src.ocr.confidence import needs_check, text_confidence
+from src.ocr.confidence import text_confidence
 
 
 @pytest.mark.parametrize("old,new", [
@@ -36,8 +36,7 @@ def test_evaluate_metrics():
 
 
 def test_confidence_flags_garbage_not_names():
-    assert not needs_check("Marszałek Badoglio ustąpił")
-    assert not needs_check("Walka z lichwą mięsną")
-    assert needs_check("liEGi ŻIJ")
-    assert needs_check("Mniegmw. oset norodoife")
-    assert text_confidence("x", engine_conf=1.0) <= 1
+    assert text_confidence("Marszałek Badoglio ustąpił") >= 0.75
+    assert text_confidence("Walka z lichwą mięsną") >= 0.75
+    assert text_confidence("liEGi ŻIJ") < 0.75
+    assert text_confidence("Mniegmw. oset norodoife") < 0.75

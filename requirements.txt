@@ -1,6 +1,8 @@
 requests>=2.31
 pandas>=2.0
 numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
 PyYAML>=6.0
 wordfreq>=3.0
 beautifulsoup4>=4.12
@@ -10,10 +12,7 @@ PyMuPDF>=1.24
 Pillow>=10.0
 opencv-python>=4.8
 matplotlib>=3.8
+psutil>=5.9
 pytest>=7.0
-# notebook (make_poc_notebook.py)
-nbformat>=5.9
-nbclient>=0.10
-# optional: second OCR engine and layout model
+# optional: second OCR engine (scripts/run_ocr.py --engines easyocr)
 easyocr>=1.7
-ultralytics>=8.3

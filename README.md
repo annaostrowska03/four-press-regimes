@@ -39,7 +39,7 @@ Expected output (a few seconds):
 | team control | 1939-45 | 30 | 23.3% (10.0%-40.0%) | 0.270 |
 
 The class labelled 1918–45, the team 1945–now; on the 60 control headlines the team is
-much stricter than the class (see `reports/annotation_results.md`), so compare periods
+much stricter than the class (see `reports/annotation/controls.csv`), so compare periods
 within one round.
 
 ## Exploratory data analysis
@@ -66,6 +66,7 @@ headlines, because web pages change and the selected headlines were checked by h
 **1. Collect candidate headlines** (`data/interim/*_candidates.csv`)
 
 ```
+python scripts/probe_polona.py --n 5                # which titles have issues on random dates
 python scripts/harvest_alto.py --per-period 95      # 1918–45: Polona, public domain, library OCR (ALTO)
 python scripts/extract_alto.py
 python scripts/harvest_wbc.py --per-period 95       # PRL: Głos Wielkopolski, WBC (PDF text layer)
@@ -89,7 +90,7 @@ python scripts/fetch_wbc_pages.py                   # page images for the crops 
 python scripts/harvest_images.py                    # page images for the crops (1918–45)
 python scripts/make_review_sheet.py                 # -> data/interim/review.xlsx
 python scripts/apply_review.py --sheet review.xlsx  # then run select_headlines.py again
-python scripts/review_results.py review.xlsx        # -> reports/review_results.md
+python scripts/review_results.py review.xlsx        # -> reports/review/
 ```
 
 Each row of the review sheet shows a crop of the page and up to eight versions of the headline.
@@ -101,7 +102,7 @@ Each row of the review sheet shows a crop of the page and up to eight versions o
 python scripts/make_guide_pdf.py                    # annotation/manual_pl.md -> instrukcja.pdf
 python scripts/make_batches.py --allow-review       # batches for the class (xlsx, docx, txt)
 python scripts/make_team_batch.py --class-key klucz.csv   # batch for the team (periods after 1945)
-python scripts/annotation_results.py <returned files> --key klucz.csv   # -> reports/annotation_results.md
+python scripts/annotation_results.py <returned files> --key klucz.csv --team <team files>   # -> reports/annotation/
 ```
 
 Scheme: `annotation/README.md`.
@@ -111,22 +112,23 @@ Scheme: `annotation/README.md`.
 ```
 python scripts/make_labelstudio_tasks.py            # 30 pages for hand-drawn boxes (Label Studio)
 python scripts/labelstudio_to_gt.py export.json
-python scripts/eval_detection.py data/labelstudio/detections_line.csv   # precision / recall per period
-python scripts/run_ocr.py --engines alto easyocr && python scripts/eval_ocr.py data/interim/ocr_*.csv
+python scripts/eval_detection.py data/labelstudio/detections_line.csv   # -> reports/eval_detection.csv
+python scripts/run_ocr.py --engines alto easyocr && python scripts/eval_ocr.py data/interim/ocr_*.csv   # -> reports/eval_ocr.csv
 python scripts/baseline_tfidf.py --key klucz.csv    # first classifier on the class labels -> reports/baseline_tfidf.csv
 python scripts/measure_runtime.py                   # wall time and memory of the offline stages -> reports/runtime.csv
 ```
 
-Figures and the proof-of-concept notebook: `scripts/make_figures.py`, `scripts/make_poc_notebook.py`.
+Figures: `scripts/make_figures.py` (`reports/figures/`). The proof of concept from the mid-term
+video: `notebooks/poc_demo.ipynb`.
 
 ## Results so far
 
 - Class annotation (18.11.2026): 57 annotators, 1000 headlines from 1918–45. Agreement α 0.29,
   κ 0.30. Headlines judged clickbait by the majority: 29.8% in 1918–39, 23.1% in 1939–45
-  (difference +6.7 pp, 95% CI +0.9 to +12.4). Details: `reports/annotation_results.md`.
+  (difference +6.7 pp, 95% CI +0.9 to +12.4). Details: `reports/annotation/`.
 - Manual review of 2,392 automatic headlines: about 90% were real headlines; the automatic text
   differed from the final one by 29% of characters in 1918–39 and 14–18% in the other periods.
-  Details: `reports/review_results.md`.
+  Details: `reports/review/`.
 
 ## Data and licences
 

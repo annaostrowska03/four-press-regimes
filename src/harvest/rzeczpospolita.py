@@ -1,6 +1,7 @@
 """Titles from the Korpus Rzeczpospolitej (D. Weiss), 1993 - March 2002."""
 import glob
 import html
+import random
 import re
 import subprocess
 import tempfile
@@ -63,7 +64,7 @@ def month_articles(zip_path, month: str, n_days: int | None = None, rng=None) ->
         names = _rar_names(rar)
         if n_days:
             days = sorted({Path(n).name[:8] for n in names})
-            chosen = set((rng or __import__("random")).sample(days, k=min(n_days, len(days))))
+            chosen = set((rng or random).sample(days, k=min(n_days, len(days))))
             names = [n for n in names if Path(n).name[:8] in chosen]
         if not names:
             return []
