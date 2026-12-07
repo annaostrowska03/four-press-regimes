@@ -3,7 +3,7 @@
 Trains on one period and tests on the other (a first, short temporal transfer), and runs
 5-fold cross-validation grouped by issue within 1918-45. A length-only model is the control.
 
-Usage: python scripts/baseline_tfidf.py --labels data/batches_filled/labels_long.csv --key ../klucz.csv
+Usage: python scripts/baseline_tfidf.py --key klucz.csv [--labels data/batches_filled/labels_long.csv]
 """
 import argparse
 import time
@@ -84,19 +84,19 @@ def main():
         for train_p, test_p in (("interwar", "occupation"), ("occupation", "interwar")):
             t0 = time.perf_counter()
             f1 = macro_f1(make(), data[data["period"] == train_p], data[data["period"] == test_p])
-            rows.append((name, f"train {train_p}, test {test_p}", f1, time.perf_counter() - t0))
+            rows.append((name, f"train {train_p}, test {test_p}", f1, None, time.perf_counter() - t0))
         scores = []
         t0 = time.perf_counter()
         for tr, te in GroupKFold(n_splits=5).split(data, groups=data["source"]):
             scores.append(macro_f1(make(), data.iloc[tr], data.iloc[te]))
-        rows.append((name, "5-fold CV by issue, 1918-45", float(np.mean(scores)), time.perf_counter() - t0))
-        rows.append((name, "  (std over folds)", float(np.std(scores)), 0.0))
-    out = pd.DataFrame(rows, columns=["model", "setting", "macro_f1", "seconds"])
+        rows.append((name, "5-fold CV by issue, 1918-45", float(np.mean(scores)), float(np.std(scores)),
+                     time.perf_counter() - t0))
+    out = pd.DataFrame(rows, columns=["model", "setting", "macro_f1", "macro_f1_std", "seconds"])
     print(out.round(3).to_string(index=False))
     print(f"peak resident memory: {proc.memory_info().peak_wset / 2**20:.0f} MB"
           if hasattr(proc.memory_info(), "peak_wset") else f"memory: {proc.memory_info().rss / 2**20:.0f} MB")
     path = ROOT / "reports/baseline_tfidf.csv"
-    out.to_csv(path, index=False)
+    out.round(4).to_csv(path, index=False)
     print("->", path)
 
 
