@@ -42,6 +42,31 @@ The class labelled 1918–45, the team 1945–now; on the 60 control headlines t
 much stricter than the class (see `reports/annotation/controls.csv`), so compare periods
 within one round.
 
+## Reproduce the period contrasts (CI over issues)
+
+The first-result table and the contrasts of Sec. 5.3 of the Phase 2 report resample whole newspaper issues
+(an issue, a corpus day or a home-page snapshot), because headlines of one issue share editors
+and news. From the released labels:
+
+```
+python scripts/rq1_contrasts.py
+```
+
+Expected output (2,000 resamples, seed 2026; also written to
+`reports/annotation/rq1_rates_by_issue.csv` and `rq1_contrasts_by_issue.csv`):
+
+| round | contrast | difference, points (95% CI over issues) | soft-share difference |
+|---|---|---|---|
+| class | 1918-39 minus 1939-45 | +6.7 (+1.4 to +12.3) | +6.9 |
+| team | 1989-now minus 1945-89 | +21.3 (+16.0 to +26.8) | +22.4 |
+| team | 1989-now print minus 1945-89 | +4.4 (-0.2 to +9.5) | +8.0 |
+| team | 1989-now web minus 1945-89 | +29.8 (+23.3 to +36.7) | +29.7 |
+
+The script also prints the rates per period with CIs over issues and over headlines, and the
+robustness checks of the class contrast (headlines with at least five labels, leaving out one
+interwar newspaper). `scripts/subtitle_check.py` (headlines kept with their subtitle) needs the
+local review sheet and is not reproducible from the released files.
+
 ## Reproduce the public TF-IDF baseline
 
 After setup, run this from a fresh clone using the released files:
@@ -144,7 +169,7 @@ video: `notebooks/poc_demo.ipynb`.
 
 - Class annotation (18.11.2026): 57 annotators, 1000 headlines from 1918–45. Agreement α 0.29,
   κ 0.30. Headlines judged clickbait by the majority: 29.8% in 1918–39, 23.1% in 1939–45
-  (difference +6.7 pp, 95% CI +0.9 to +12.4). Details: `reports/annotation/`.
+  (difference +6.7 percentage points, 95% CI over issues +1.4 to +12.3). Details: `reports/annotation/`.
 - Manual review of 2,394 automatic headlines: about 90% were real headlines; the automatic text
   differed from the final one by 29% of characters in 1918–39 and 14–18% in the other periods.
   Details: `reports/review/`.
@@ -166,3 +191,7 @@ video: `notebooks/poc_demo.ipynb`.
 We used Claude (Anthropic) through Claude Code as a coding assistant for much of the pipeline
 and the tests, and for drafts of the annotation guide. Design decisions, the manual review, the
 checks of the outputs and the annotation are ours.
+OpenAI Codex ran the Phase 2 reproducibility check on a clean clone and helped write the fixes
+(`reports/phase2_reproducibility.md`). Claude also drafted `scripts/rq1_contrasts.py` and
+`scripts/subtitle_check.py` during the review of the Phase 2 report; we ran them and checked the
+numbers in the report against their output.
