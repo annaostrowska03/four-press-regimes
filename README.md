@@ -42,21 +42,23 @@ The class labelled 1918–45, the team 1945–now; on the 60 control headlines t
 much stricter than the class (see `reports/annotation/controls.csv`), so compare periods
 within one round.
 
-### TF-IDF classifier reproducibility
+## Reproduce the public TF-IDF baseline
 
-The reported **0.62 ± 0.03 macro-F1** for TF-IDF + logistic regression is the mean and
-standard deviation from five-fold cross-validation grouped by newspaper issue (1918–45).
-There is **no verified command that reproduces this score from a fresh clone using only
-the released data**. The baseline uses the team's headline key and individual annotation
-file. Both inputs are absent from a fresh clone. Team members who have them can run:
+After setup, run this from a fresh clone using the released files:
 
 ```sh
-python scripts/baseline_tfidf.py --key data/batches/klucz.csv --labels data/batches_filled/labels_long.csv
+python scripts/baseline_tfidf.py --out reports/baseline_tfidf_reproduced.csv
 ```
 
-Changing the key path supplies neither of these inputs. The public command above uses
-aggregated labels to reproduce the clickbait rates and agreement. See the
-[Phase 2 verification notes](reports/phase2_reproducibility.md) for the clean-clone results.
+The expected TF-IDF + logistic regression result is **0.6236 ± 0.0282 macro-F1**
+(**0.62 ± 0.03** rounded), the mean and standard deviation across five folds grouped by
+newspaper issue. The script uses the majority label for 943 headlines from the 1918–45
+class round in `data/labels/labels_per_headline.csv` and the original issue-to-fold
+mapping in `data/labels/tfidf_issue_folds.csv`. The two period-transfer scores are
+0.5824 and 0.5291. See the [Phase 2 verification notes](reports/phase2_reproducibility.md).
+
+For a separate run on local annotation files, pass `--key` and `--labels` from the
+same annotation round.
 
 ## Exploratory data analysis
 

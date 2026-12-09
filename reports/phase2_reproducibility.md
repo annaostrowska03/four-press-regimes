@@ -32,13 +32,27 @@ with the correction. The period counts in
 
 ## TF-IDF classifier
 
-The stored five-fold result grouped by issue is **0.6236 ± 0.0282 macro-F1**.
-In the clean clone, the baseline requires the local headline key passed as
-`--key` and the individual annotations passed as `--labels`. The documented
-team paths are `data/batches/klucz.csv` and
-`data/batches_filled/labels_long.csv`. The clean-clone command fails while
-opening the key, and the annotation file is absent as well. Public
-reproducibility of the reported score remains unverified.
+The original baseline command required two local inputs. The public
+command now uses the released headline text, issue and vote counts from
+`data/labels/labels_per_headline.csv`. It selects the 1918–45 class round
+and uses the sign of `yes - no` among readable votes, excluding ties.
+This yields 943 headlines from 196 issues.
+
+The fold assignment reconstructed from the original GroupKFold tie-breaking
+order is stored in `data/labels/tfidf_issue_folds.csv`. Recent scikit-learn
+versions use a stable sort for equal-sized issue groups, which changes fold
+membership when recalculated. The published assignment has test folds of
+189, 189, 189, 188 and 188 headlines, with each issue assigned to a single fold.
+
+```sh
+python scripts/baseline_tfidf.py --out reports/baseline_tfidf_reproduced.csv
+```
+
+With the published inputs, the baseline reproduces **0.6236 ± 0.0282
+macro-F1** and both period-transfer scores, **0.5824** and **0.5291**.
+The length-only control also matches the stored result. The supplied local
+key and individual labels assigned some item IDs to different periods.
+The optional local mode rejects that mismatch.
 
 ## HerBERT runtime and memory
 
