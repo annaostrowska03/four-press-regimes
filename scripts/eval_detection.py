@@ -24,12 +24,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("predictions", nargs="+")
     ap.add_argument("--gt", default=ROOT / "data/gt/headline_boxes.csv")
+    ap.add_argument("--pages", help="CSV of completed pages from labelstudio_to_gt.py --pages-out")
+    ap.add_argument("--out", type=Path, default=ROOT / "reports/eval_detection.csv")
     ap.add_argument("--iou", type=float, default=0.5)
     ap.add_argument("--cover", type=float, default=0.6)
     args = ap.parse_args()
 
     gold = boxes(pd.read_csv(args.gt))
-    period = pd.read_csv(ROOT / "data/raw/harvest.csv").set_index("object_id")["period"]
+    if args.pages:
+        for row in pd.read_csv(args.pages).itertuples():
+            gold.setdefault((row.object_id, int(row.page)), [])
+    if not gold:
+        ap.error("No completed pages to evaluate.")
+    period = pd.read_csv(ROOT / "data/raw/harvest.csv").drop_duplicates("object_id").set_index("object_id")["period"]
     rows = []
     for path in args.predictions:
         pred = boxes(pd.read_csv(path))
@@ -49,7 +56,8 @@ def main():
                   f"IoU P={res['iou_precision'][0]:.2f} R={res['iou_recall'][0]:.2f}  "
                   f"cover P={res['cov_precision'][0]:.2f} R={res['cov_recall'][0]:.2f} "
                   f"[{res['cov_recall'][1]:.2f}, {res['cov_recall'][2]:.2f}]")
-    out = ROOT / "reports/eval_detection.csv"
+    out = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out, index=False)
     print(f"-> {out}")
 

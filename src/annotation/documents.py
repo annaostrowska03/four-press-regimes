@@ -66,7 +66,7 @@ def read_docx(path) -> tuple[pd.DataFrame, str | None]:
                 c = [x.text.strip() for x in row.cells]
                 rows.append({"item_id": c[0], "headline": c[1],
                              "clickbait": c[2] or None, "nieczytelne": c[3] or None})
-    return pd.DataFrame(rows), consent
+    return pd.DataFrame(rows, dtype=object), consent
 
 
 ITEM = re.compile(r"^\[([a-z]\d+)\]\s*(.*)$")   # i00001 (class), t001 (team)
@@ -99,4 +99,4 @@ def read_txt(path) -> tuple[pd.DataFrame, str | None]:
             rows.append(cur)
         elif (m := FIELD.match(line)) and cur is not None:
             cur[m.group(1).lower()] = m.group(2).strip() or None
-    return pd.DataFrame(rows), consent
+    return pd.DataFrame(rows, dtype=object), consent

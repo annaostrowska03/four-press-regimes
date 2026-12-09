@@ -109,10 +109,12 @@ Scheme: `annotation/README.md`.
 
 **4. Measuring the pipeline**
 
+For the J4 data requirements and Label Studio setup, see [the annotation guide](annotation/label-studio-j4.md).
+
 ```
-python scripts/make_labelstudio_tasks.py            # 30 pages for hand-drawn boxes (Label Studio)
-python scripts/labelstudio_to_gt.py export.json
-python scripts/eval_detection.py data/labelstudio/detections_line.csv   # -> reports/eval_detection.csv
+python -m scripts.make_labelstudio_tasks            # up to 30 pages for hand-drawn boxes
+python -m scripts.labelstudio_to_gt data/labelstudio/export.json --pages-out data/labelstudio/completed_pages.csv
+python -m scripts.eval_detection data/labelstudio/detections_line.csv --pages data/labelstudio/completed_pages.csv
 python scripts/run_ocr.py --engines alto easyocr && python scripts/eval_ocr.py data/interim/ocr_*.csv   # -> reports/eval_ocr.csv
 python scripts/baseline_tfidf.py --key klucz.csv    # first classifier on the class labels -> reports/baseline_tfidf.csv
 python scripts/measure_runtime.py                   # wall time and memory of the offline stages -> reports/runtime.csv
@@ -126,7 +128,7 @@ video: `notebooks/poc_demo.ipynb`.
 - Class annotation (18.11.2026): 57 annotators, 1000 headlines from 1918–45. Agreement α 0.29,
   κ 0.30. Headlines judged clickbait by the majority: 29.8% in 1918–39, 23.1% in 1939–45
   (difference +6.7 pp, 95% CI +0.9 to +12.4). Details: `reports/annotation/`.
-- Manual review of 2,392 automatic headlines: about 90% were real headlines; the automatic text
+- Manual review of 2,394 automatic headlines: about 90% were real headlines; the automatic text
   differed from the final one by 29% of characters in 1918–39 and 14–18% in the other periods.
   Details: `reports/review/`.
 

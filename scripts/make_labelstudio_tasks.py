@@ -31,7 +31,12 @@ def polona_pages(period: str, n: int, rng: random.Random) -> list[dict]:
     meta = pd.read_csv(ROOT / "data/raw/harvest.csv").drop_duplicates("object_id")
     images = pd.read_csv(ROOT / "data/raw/images.csv")
     images = images[(images["page"] == 0) & images["object_id"].isin(meta.loc[meta["period"] == period, "object_id"])]
-    images = images[[(ROOT / "data/raw/images" / f).exists() for f in images["file"]]]
+    available = [
+        (ROOT / "data/raw/images" / row.file).is_file()
+        and (ROOT / "data/raw/alto" / f"{row.object_id}.zip").is_file()
+        for row in images.itertuples()
+    ]
+    images = images.loc[available].drop_duplicates("object_id")
     rows = images.to_dict("records")
     rng.shuffle(rows)
     out = []
@@ -66,14 +71,19 @@ def main():
     ap.add_argument("--per-period", type=int, default=10)
     ap.add_argument("--seed", type=int, default=2026)
     args = ap.parse_args()
+    if args.per_period < 1:
+        ap.error("--per-period must be positive")
     rng = random.Random(args.seed)
     pages = (polona_pages("interwar", args.per_period, rng) + polona_pages("occupation", args.per_period, rng)
              + wbc_pages(args.per_period, rng))
+    if not pages:
+        ap.error("No page images with matching OCR found. See annotation/label-studio-j4.md.")
     (OUT / "images").mkdir(parents=True, exist_ok=True)
     blank, predicted, det = [], [], []
     for p in pages:
         shutil.copy(p["src"], OUT / "images" / p["name"])
-        W, H = Image.open(p["src"]).size
+        with Image.open(p["src"]) as image:
+            W, H = image.size
         data = {"image": f"/data/local-files/?d=images/{p['name']}", "period": p["period"]}
         blank.append({"data": data})
         result = [{"type": "rectanglelabels", "from_name": "label", "to_name": "image",
@@ -92,9 +102,13 @@ def main():
         (OUT / name).write_text(json.dumps(part, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "tasks_predicted.json").write_text(json.dumps(predicted, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "label_config.xml").write_text(CONFIG, encoding="utf-8")
-    pd.DataFrame(det).to_csv(OUT / "detections_line.csv", index=False, encoding="utf-8-sig")
+    columns = ["object_id", "page", "x", "y", "w", "h", "score", "text"]
+    pd.DataFrame(det, columns=columns).to_csv(OUT / "detections_line.csv", index=False, encoding="utf-8-sig")
     counts = pd.Series([p["period"] for p in pages]).value_counts().to_dict()
     print(f"{len(pages)} pages {counts}, {len(det)} detector boxes -> {OUT}")
+    for period in ("interwar", "occupation", "prl"):
+        if counts.get(period, 0) < args.per_period:
+            print(f"{period}: {counts.get(period, 0)}/{args.per_period} pages available")
 
 
 if __name__ == "__main__":
