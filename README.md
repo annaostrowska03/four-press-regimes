@@ -99,7 +99,7 @@ Each row of the review sheet shows a crop of the page and up to eight versions o
 **3. Annotation**
 
 ```
-python scripts/make_guide_pdf.py                    # annotation/manual_pl.md -> instrukcja.pdf
+python scripts/make_guide_pdf.py                    # rebuild the Polish annotator handout
 python scripts/make_batches.py --allow-review       # batches for the class (xlsx, docx, txt)
 python scripts/make_team_batch.py --class-key klucz.csv   # batch for the team (periods after 1945)
 python scripts/annotation_results.py <returned files> --key klucz.csv --team <team files>   # -> reports/annotation/
