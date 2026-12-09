@@ -1,7 +1,7 @@
 
 import pytest
 
-from labelstudio_to_gt import convert
+from labelstudio_to_gt import annotated_pages, convert
 
 OID = "1cd2b7cc-5523-4421-9814-79952b4b155d"
 
@@ -36,3 +36,12 @@ def test_cancelled_and_empty_tasks_are_skipped():
 def test_bad_file_name_raises():
     with pytest.raises(ValueError):
         convert([_task("page.jpg", [])])
+
+
+def test_completed_empty_page_counts_but_cancelled_page_does_not():
+    tasks = [
+        {"data": {"period": "interwar", "image": f"{OID}_p0.jpg"}, "annotations": [{"result": []}]},
+        _task(f"{OID}_p1.jpg", [], cancelled=True),
+    ]
+    assert list(annotated_pages(tasks)) == [(OID, 0, [])]
+    assert convert(tasks).empty

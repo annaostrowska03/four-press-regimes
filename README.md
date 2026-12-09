@@ -117,7 +117,7 @@ Each row of the review sheet shows a crop of the page and up to eight versions o
 **3. Annotation**
 
 ```
-python scripts/make_guide_pdf.py                    # annotation/manual_pl.md -> instrukcja.pdf
+python scripts/make_guide_pdf.py                    # rebuild the Polish annotator handout
 python scripts/make_batches.py --allow-review       # batches for the class (xlsx, docx, txt)
 python scripts/make_team_batch.py --class-key klucz.csv   # batch for the team (periods after 1945)
 python scripts/annotation_results.py <returned files> --key klucz.csv --team <team files>   # -> reports/annotation/
@@ -127,10 +127,12 @@ Scheme: `annotation/README.md`.
 
 **4. Measuring the pipeline**
 
+For the J4 data requirements and Label Studio setup, see [the annotation guide](annotation/label-studio-j4.md).
+
 ```
-python scripts/make_labelstudio_tasks.py            # 30 pages for hand-drawn boxes (Label Studio)
-python scripts/labelstudio_to_gt.py export.json
-python scripts/eval_detection.py data/labelstudio/detections_line.csv   # -> reports/eval_detection.csv
+python -m scripts.make_labelstudio_tasks            # up to 30 pages for hand-drawn boxes
+python -m scripts.labelstudio_to_gt data/labelstudio/export.json --pages-out data/labelstudio/completed_pages.csv
+python -m scripts.eval_detection data/labelstudio/detections_line.csv --pages data/labelstudio/completed_pages.csv
 python scripts/run_ocr.py --engines alto easyocr && python scripts/eval_ocr.py data/interim/ocr_*.csv   # -> reports/eval_ocr.csv
 python scripts/measure_runtime.py                   # wall time and memory of the offline stages -> reports/runtime.csv
 ```

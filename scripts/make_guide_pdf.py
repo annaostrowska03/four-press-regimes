@@ -1,4 +1,4 @@
-"""Build annotation/instrukcja.pdf from annotation/manual_pl.md.
+"""Build annotation/instrukcja.pdf from annotation/manual_pl.txt.
 
 Usage: python scripts/make_guide_pdf.py
 """
@@ -103,7 +103,7 @@ def write_pdf(html_body: str, out: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default=ROOT / "annotation/manual_pl.md")
+    ap.add_argument("--src", default=ROOT / "annotation/manual_pl.txt")
     ap.add_argument("--out", default=ROOT / "annotation/instrukcja.pdf")
     args = ap.parse_args()
     write_pdf(md_to_html(Path(args.src).read_text(encoding="utf-8")), Path(args.out))

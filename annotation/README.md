@@ -1,6 +1,8 @@
 # Annotation scheme
 
-Guide for annotators: `manual_pl.md` (PDF `instrukcja.pdf`), English translation `manual_en.md`.
+Read the [English annotation manual](manual_en.md) or download the
+[English PDF](instruction_en.pdf). The [Polish handout](instrukcja.pdf) is also available.
+For headline bounding boxes on scanned pages, use the [J4 Label Studio guide](label-studio-j4.md).
 
 - **Unit:** one headline, judged without the article, as in Webis Clickbait 17 (Potthast et al. 2018).
   In the class set the unit is the title without its subtitle, to match web headlines.
