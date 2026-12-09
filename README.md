@@ -17,7 +17,7 @@ pytest
 
 All scripts are run from the repository root. Sizes and seeds are in `config/`.
 
-## Reproduce one result
+## Reproduce the public clickbait statistics
 
 The released labels (`data/labels/labels_per_headline.csv`: numbers of yes, no and unreadable
 labels per headline, no annotator data; headline text only for public-domain 1918–45) are
@@ -41,6 +41,22 @@ Expected output (a few seconds):
 The class labelled 1918–45, the team 1945–now; on the 60 control headlines the team is
 much stricter than the class (see `reports/annotation/controls.csv`), so compare periods
 within one round.
+
+### TF-IDF classifier reproducibility
+
+The reported **0.62 ± 0.03 macro-F1** for TF-IDF + logistic regression is the mean and
+standard deviation from five-fold cross-validation grouped by newspaper issue (1918–45).
+There is **no verified command that reproduces this score from a fresh clone using only
+the released data**. The baseline uses the team's headline key and individual annotation
+file. Both inputs are absent from a fresh clone. Team members who have them can run:
+
+```sh
+python scripts/baseline_tfidf.py --key data/batches/klucz.csv --labels data/batches_filled/labels_long.csv
+```
+
+Changing the key path supplies neither of these inputs. The public command above uses
+aggregated labels to reproduce the clickbait rates and agreement. See the
+[Phase 2 verification notes](reports/phase2_reproducibility.md) for the clean-clone results.
 
 ## Exploratory data analysis
 
@@ -114,7 +130,6 @@ python scripts/make_labelstudio_tasks.py            # 30 pages for hand-drawn bo
 python scripts/labelstudio_to_gt.py export.json
 python scripts/eval_detection.py data/labelstudio/detections_line.csv   # -> reports/eval_detection.csv
 python scripts/run_ocr.py --engines alto easyocr && python scripts/eval_ocr.py data/interim/ocr_*.csv   # -> reports/eval_ocr.csv
-python scripts/baseline_tfidf.py --key klucz.csv    # first classifier on the class labels -> reports/baseline_tfidf.csv
 python scripts/measure_runtime.py                   # wall time and memory of the offline stages -> reports/runtime.csv
 ```
 
@@ -126,7 +141,7 @@ video: `notebooks/poc_demo.ipynb`.
 - Class annotation (18.11.2026): 57 annotators, 1000 headlines from 1918–45. Agreement α 0.29,
   κ 0.30. Headlines judged clickbait by the majority: 29.8% in 1918–39, 23.1% in 1939–45
   (difference +6.7 pp, 95% CI +0.9 to +12.4). Details: `reports/annotation/`.
-- Manual review of 2,392 automatic headlines: about 90% were real headlines; the automatic text
+- Manual review of 2,394 automatic headlines: about 90% were real headlines; the automatic text
   differed from the final one by 29% of characters in 1918–39 and 14–18% in the other periods.
   Details: `reports/review/`.
 
