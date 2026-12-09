@@ -7,6 +7,8 @@ PRL censorship (1945–89) and the market again after 1989, today mostly news po
 NLP course project, Warsaw University of Technology, 2026/27, topic 1.
 Gabriela Majstrak, Jan Opala, Anna Ostrowska.
 
+Phase 2 report: [`report/phase2/Majstrak_Opala_Ostrowska_NLP_Phase_2.pdf`](report/phase2/Majstrak_Opala_Ostrowska_NLP_Phase_2.pdf) (LaTeX sources in the same folder).
+
 ## Setup
 
 ```
